@@ -1,0 +1,28 @@
+.loading {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #77776f;
+  font-size: 14px;
+}
+
+.loadingMark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #191a1e;
+  background: #d7ff32;
+  color: #17181b;
+  font-size: 20px;
+  font-weight: 900;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}

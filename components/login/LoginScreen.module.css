@@ -1,0 +1,170 @@
+.screen {
+  position: relative;
+  display: grid;
+  min-height: 100vh;
+  overflow: hidden;
+  place-items: center;
+  background: var(--canvas);
+  padding: 40px 20px;
+}
+
+.shapeOne,
+.shapeTwo {
+  position: absolute;
+  width: 310px;
+  height: 310px;
+  border: 1px solid #d6d4cc;
+  transform: rotate(18deg);
+}
+
+.shapeOne {
+  top: -190px;
+  left: -90px;
+  background: var(--lime);
+}
+
+.shapeTwo {
+  right: -200px;
+  bottom: -180px;
+  background: #a77bff;
+}
+
+.content {
+  position: relative;
+  width: min(100%, 430px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  margin-bottom: 25px;
+  color: var(--ink);
+}
+
+.brand span {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid var(--ink);
+  background: var(--lime);
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.brand strong {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.card {
+  border: 1px solid var(--ink);
+  background: #fffefa;
+  padding: 34px;
+  box-shadow: 7px 7px 0 var(--ink);
+}
+
+.lock {
+  display: grid;
+  width: 43px;
+  height: 43px;
+  place-items: center;
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.eyebrow {
+  margin: 22px 0 9px;
+  color: #77766f;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.card h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 27px;
+  letter-spacing: -0.055em;
+}
+
+.description {
+  margin: 9px 0 24px;
+  color: #818078;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.form {
+  display: grid;
+  gap: 10px;
+}
+
+.form label {
+  color: #45443f;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.form input {
+  height: 46px;
+  border: 1px solid #dcdad2;
+  background: #fff;
+  padding: 0 12px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.form input:focus {
+  border-color: var(--ink);
+  outline: 2px solid #d7ff3277;
+}
+
+.form button {
+  display: flex;
+  min-height: 47px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 7px;
+  border: 2px solid var(--ink);
+  background: var(--lime);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.form button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.error {
+  margin: 2px 0;
+  color: #a23c33;
+  font-size: 12px;
+}
+
+.caption {
+  margin: 23px 0 0;
+  color: #85837c;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 26px 22px;
+  }
+
+  .card h1 {
+    font-size: 24px;
+  }
+}

@@ -1,0 +1,140 @@
+.topbar {
+  display: flex;
+  height: 98px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 0 4.1vw;
+  border-bottom: 1px solid var(--line);
+  background: #fffefa;
+}
+
+.search {
+  display: flex;
+  width: min(430px, 55%);
+  height: 48px;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #dcdad2;
+  padding: 0 14px;
+  color: #8d8d89;
+}
+
+.search:focus-within {
+  border-color: #9ba77a;
+}
+
+.search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.search input::placeholder {
+  color: #96958f;
+}
+
+.search kbd {
+  flex: 0 0 auto;
+  border: 1px solid #dedbd4;
+  padding: 4px 7px;
+  color: #84837d;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.notification {
+  position: relative;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid #dcdad2;
+  color: var(--ink);
+}
+
+.notification i {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff6b92;
+}
+
+.addButton {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 9px;
+  border: 2px solid var(--ink);
+  background: var(--lime);
+  padding: 0 19px;
+  box-shadow: 4px 4px 0 var(--ink);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.addButton:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    height: 74px;
+    padding: 0 20px;
+  }
+
+  .search {
+    height: 42px;
+    width: min(430px, 62%);
+  }
+
+  .search kbd,
+  .notification {
+    display: none;
+  }
+
+  .actions {
+    gap: 0;
+  }
+
+  .addButton {
+    min-height: 42px;
+    padding: 0 12px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .topbar {
+    padding: 0 14px;
+  }
+
+  .search {
+    gap: 7px;
+  }
+
+  .search input {
+    font-size: 12px;
+  }
+}

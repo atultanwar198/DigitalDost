@@ -1,0 +1,147 @@
+.card {
+  border: 1px solid #dedcd4;
+  background: #fffefa;
+  padding: 24px;
+}
+
+.eyebrow {
+  margin: 0 0 16px;
+  color: #797870;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+}
+
+.card h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+}
+
+.stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 27px 5px 20px;
+}
+
+.chart {
+  display: grid;
+  width: 142px;
+  height: 142px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  transform: rotate(-90deg);
+}
+
+.chartCenter {
+  display: flex;
+  width: 106px;
+  height: 106px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fffefa;
+  transform: rotate(90deg);
+}
+
+.chartCenter strong {
+  color: var(--ink);
+  font-size: 27px;
+  letter-spacing: -0.06em;
+}
+
+.chartCenter small {
+  margin-top: 3px;
+  color: #828079;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.legend {
+  display: grid;
+  min-width: 137px;
+  gap: 13px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: grid;
+  grid-template-columns: 9px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  color: #77766f;
+  font-size: 12px;
+}
+
+.legend li strong {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.legend i {
+  width: 8px;
+  height: 8px;
+}
+
+.doneSwatch {
+  background: var(--lime);
+}
+
+.remainingSwatch {
+  background: #a77bff;
+}
+
+.overdueSwatch {
+  background: #d6d4cc;
+}
+
+.encouragement {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  border-top: 1px solid #dedcd4;
+  padding: 16px 0 0;
+  color: #85837c;
+  font-size: 12px;
+}
+
+.encouragement svg {
+  flex: 0 0 auto;
+  color: #a77bff;
+}
+
+@media (max-width: 1380px) {
+  .card {
+    padding: 20px;
+  }
+
+  .chart {
+    width: 120px;
+    height: 120px;
+  }
+
+  .chartCenter {
+    width: 90px;
+    height: 90px;
+  }
+}
+
+@media (max-width: 540px) {
+  .stats {
+    justify-content: flex-start;
+    gap: 32px;
+  }
+}

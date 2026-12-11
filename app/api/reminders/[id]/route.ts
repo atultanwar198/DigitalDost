@@ -8,17 +8,26 @@ type RouteContext = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: Request, context: RouteContext) {
   if (!(await isAuthenticated())) {
-    return NextResponse.json({ error: "Sign in to continue." }, { status: 401 });
+    return NextResponse.json(
+      { error: "Sign in to continue." },
+      { status: 401 },
+    );
   }
 
   let body: { isDone?: unknown };
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid request body." },
+      { status: 400 },
+    );
   }
   if (typeof body.isDone !== "boolean") {
-    return NextResponse.json({ error: "Choose a valid reminder status." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Choose a valid reminder status." },
+      { status: 400 },
+    );
   }
 
   try {
@@ -33,22 +42,34 @@ export async function PATCH(request: Request, context: RouteContext) {
     return NextResponse.json({ reminder: data });
   } catch (error) {
     console.error("Could not update reminder:", error);
-    return NextResponse.json({ error: "Couldn't update that reminder." }, { status: 503 });
+    return NextResponse.json(
+      { error: "Couldn't update that reminder." },
+      { status: 503 },
+    );
   }
 }
 
 export async function DELETE(_request: Request, context: RouteContext) {
   if (!(await isAuthenticated())) {
-    return NextResponse.json({ error: "Sign in to continue." }, { status: 401 });
+    return NextResponse.json(
+      { error: "Sign in to continue." },
+      { status: 401 },
+    );
   }
 
   try {
     const { id } = await context.params;
-    const { error } = await getSupabase().from("reminders").delete().eq("id", id);
+    const { error } = await getSupabase()
+      .from("reminders")
+      .delete()
+      .eq("id", id);
     if (error) throw error;
     return NextResponse.json({ deleted: true });
   } catch (error) {
     console.error("Could not delete reminder:", error);
-    return NextResponse.json({ error: "Couldn't delete that reminder." }, { status: 503 });
+    return NextResponse.json(
+      { error: "Couldn't delete that reminder." },
+      { status: 503 },
+    );
   }
 }
