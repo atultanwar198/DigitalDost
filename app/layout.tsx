@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Daymark — a little more on top of things",
+  title: "DigitalDost — a little more on top of things",
   description: "A simple, private place to keep your reminders.",
 };
 

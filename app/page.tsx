@@ -189,7 +189,7 @@ export default function Home() {
             <span className="flex size-10 items-center justify-center rounded-[14px] bg-[#376b50] text-white">
               <Leaf size={19} />
             </span>
-            <span className="text-xl font-semibold tracking-[-0.04em]">daymark</span>
+            <span className="text-xl font-semibold tracking-[-0.04em]">DigitalDost</span>
           </div>
           <Card className="p-8 shadow-[0_24px_70px_-45px_rgba(27,48,34,0.28)] sm:p-9">
             <div className="mb-7">
@@ -230,7 +230,7 @@ export default function Home() {
         <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between px-5 sm:px-8">
           <Link className="flex items-center gap-2.5" href="/">
             <span className="flex size-8 items-center justify-center rounded-xl bg-[#376b50] text-white"><Leaf size={16} /></span>
-            <span className="text-lg font-semibold tracking-[-0.04em]">daymark</span>
+            <span className="text-lg font-semibold tracking-[-0.04em]">DigitalDost</span>
           </Link>
           <div className="flex items-center gap-3">
             <span className="hidden text-xs text-[#8b938c] sm:block">Your personal reminder space</span>

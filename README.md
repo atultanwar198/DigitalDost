@@ -1,4 +1,4 @@
-# Daymark reminders
+# DigitalDost reminders
 
 A private, single-user reminder app built with Next.js, React, Tailwind CSS, shadcn-style UI components, API routes, and Supabase PostgreSQL.
 
