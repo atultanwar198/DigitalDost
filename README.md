@@ -7,7 +7,7 @@ A private, single-user reminder app built with Next.js, React, Tailwind CSS, sha
 1. Install Node.js 20.9 or newer.
 2. Create a Supabase project at [supabase.com](https://supabase.com).
 3. In the Supabase SQL Editor, run [`supabase/schema.sql`](./supabase/schema.sql).
-   If you already ran an earlier version, run the updated script again to grant the server role access to the table.
+   If you already ran an earlier version, run the updated script again to add the task fields and repeat-task function.
 4. Copy `.env.example` to `.env.local` and fill in:
    - `NEXT_PUBLIC_SUPABASE_URL`: the project URL from Supabase settings.
    - `SUPABASE_SERVICE_ROLE_KEY`: the project service-role key. Keep it private; it is only read by server routes.
@@ -24,4 +24,4 @@ A private, single-user reminder app built with Next.js, React, Tailwind CSS, sha
 
 The login uses a signed, HTTP-only session cookie. Reminder API routes require that session, and all database access stays on the server. The Supabase service-role key bypasses Row Level Security, so never expose it in client-side code or commit `.env.local`.
 
-This version saves reminders and displays them in the app; it does not send push notifications, emails, or background alerts at the scheduled time.
+Tasks include a category, category-specific details, priority, notes, and an optional repeat schedule. Completing a repeating task creates its next occurrence in the same series. The app does not send push notifications, emails, or background alerts at the scheduled time.

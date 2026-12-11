@@ -1,4 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
+import type {
+  CategoryDetails,
+  ReminderCategory,
+  ReminderPriority,
+  ReminderRepeat,
+} from "./task-types";
 
 export function getSupabase() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -19,4 +25,8 @@ export type Reminder = {
   remind_at: string;
   is_done: boolean;
   created_at: string;
+  category: ReminderCategory;
+  category_details: CategoryDetails;
+  priority: ReminderPriority;
+  repeat_frequency: ReminderRepeat;
 };

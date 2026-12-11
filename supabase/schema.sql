@@ -4,10 +4,190 @@ create table if not exists public.reminders (
   notes text check (notes is null or char_length(notes) <= 1000),
   remind_at timestamptz not null,
   is_done boolean not null default false,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  category text not null default 'personal'
+    constraint reminders_category_check
+    check (category in ('college', 'office', 'personal', 'health')),
+  category_details jsonb not null default '{}'::jsonb
+    constraint reminders_category_details_check
+    check (jsonb_typeof(category_details) = 'object'),
+  priority text not null default 'medium'
+    constraint reminders_priority_check
+    check (priority in ('low', 'medium', 'high')),
+  repeat_frequency text not null default 'never'
+    constraint reminders_repeat_frequency_check
+    check (repeat_frequency in ('never', 'daily', 'weekly', 'monthly')),
+  series_id uuid not null default gen_random_uuid(),
+  occurrence_number integer not null default 1
+    constraint reminders_occurrence_number_check
+    check (occurrence_number > 0),
+  constraint reminders_series_occurrence_unique
+    unique (series_id, occurrence_number)
 );
+
+alter table public.reminders
+  add column if not exists category text not null default 'personal',
+  add column if not exists category_details jsonb not null default '{}'::jsonb,
+  add column if not exists priority text not null default 'medium',
+  add column if not exists repeat_frequency text not null default 'never',
+  add column if not exists series_id uuid default gen_random_uuid(),
+  add column if not exists occurrence_number integer not null default 1;
+
+update public.reminders
+set series_id = gen_random_uuid()
+where series_id is null;
+
+alter table public.reminders
+  alter column series_id set not null;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'reminders_category_check'
+      and conrelid = 'public.reminders'::regclass
+  ) then
+    alter table public.reminders
+      add constraint reminders_category_check
+      check (category in ('college', 'office', 'personal', 'health'));
+  end if;
+
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'reminders_category_details_check'
+      and conrelid = 'public.reminders'::regclass
+  ) then
+    alter table public.reminders
+      add constraint reminders_category_details_check
+      check (jsonb_typeof(category_details) = 'object');
+  end if;
+
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'reminders_priority_check'
+      and conrelid = 'public.reminders'::regclass
+  ) then
+    alter table public.reminders
+      add constraint reminders_priority_check
+      check (priority in ('low', 'medium', 'high'));
+  end if;
+
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'reminders_repeat_frequency_check'
+      and conrelid = 'public.reminders'::regclass
+  ) then
+    alter table public.reminders
+      add constraint reminders_repeat_frequency_check
+      check (repeat_frequency in ('never', 'daily', 'weekly', 'monthly'));
+  end if;
+
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'reminders_occurrence_number_check'
+      and conrelid = 'public.reminders'::regclass
+  ) then
+    alter table public.reminders
+      add constraint reminders_occurrence_number_check
+      check (occurrence_number > 0);
+  end if;
+
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'reminders_series_occurrence_unique'
+      and conrelid = 'public.reminders'::regclass
+  ) then
+    alter table public.reminders
+      add constraint reminders_series_occurrence_unique
+      unique (series_id, occurrence_number);
+  end if;
+end
+$$;
 
 alter table public.reminders enable row level security;
 
--- This app accesses the table only from its server using the service-role key.
+-- The app accesses reminders only from its server using the service-role key.
 grant select, insert, update, delete on table public.reminders to service_role;
+
+create or replace function public.complete_reminder(
+  p_id uuid,
+  p_is_done boolean
+)
+returns jsonb
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  current_row public.reminders%rowtype;
+  next_row public.reminders%rowtype;
+  next_due_at timestamptz;
+begin
+  select reminder.*
+  into current_row
+  from public.reminders as reminder
+  where reminder.id = p_id
+  for update;
+
+  if not found then
+    return null;
+  end if;
+
+  update public.reminders as reminder
+  set is_done = p_is_done
+  where reminder.id = p_id
+  returning reminder.* into current_row;
+
+  if p_is_done and current_row.repeat_frequency <> 'never' then
+    next_due_at := case current_row.repeat_frequency
+      when 'daily' then current_row.remind_at + interval '1 day'
+      when 'weekly' then current_row.remind_at + interval '1 week'
+      when 'monthly' then current_row.remind_at + interval '1 month'
+    end;
+
+    insert into public.reminders (
+      title,
+      notes,
+      remind_at,
+      category,
+      category_details,
+      priority,
+      repeat_frequency,
+      series_id,
+      occurrence_number
+    )
+    values (
+      current_row.title,
+      current_row.notes,
+      next_due_at,
+      current_row.category,
+      current_row.category_details,
+      current_row.priority,
+      current_row.repeat_frequency,
+      current_row.series_id,
+      current_row.occurrence_number + 1
+    )
+    on conflict (series_id, occurrence_number) do nothing
+    returning * into next_row;
+
+    if not found then
+      select reminder.*
+      into next_row
+      from public.reminders as reminder
+      where reminder.series_id = current_row.series_id
+        and reminder.occurrence_number = current_row.occurrence_number + 1;
+    end if;
+  end if;
+
+  return jsonb_build_object(
+    'reminder', to_jsonb(current_row),
+    'nextReminder',
+      case when next_row.id is null then null else to_jsonb(next_row) end
+  );
+end;
+$$;
+
+revoke all on function public.complete_reminder(uuid, boolean)
+  from public, anon, authenticated;
+grant execute on function public.complete_reminder(uuid, boolean)
+  to service_role;

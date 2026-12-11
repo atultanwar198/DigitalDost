@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { Reminder } from "@/lib/supabase";
+import type { CreateReminderInput } from "@/lib/task-types";
 import DashboardIntro from "./DashboardIntro";
 import DashboardSidebar from "./DashboardSidebar";
 import NextReminderCard from "./NextReminderCard";
@@ -15,11 +16,7 @@ type DashboardProps = {
   reminders: Reminder[];
   error: string;
   isCreating: boolean;
-  onCreateReminder: (
-    title: string,
-    notes: string,
-    remindAt: string,
-  ) => Promise<boolean>;
+  onCreateReminder: (input: CreateReminderInput) => Promise<string | null>;
   onDeleteReminder: (reminder: Reminder) => void;
   onDismissError: () => void;
   onSignOut: () => void;

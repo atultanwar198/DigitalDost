@@ -102,20 +102,20 @@
   color: var(--ink);
 }
 
-.tone0 {
+.college {
   background: var(--lime);
 }
 
-.tone1 {
+.office {
   background: #a77bff;
 }
 
-.tone2 {
-  background: #ff76ae;
+.personal {
+  background: #71d9ea;
 }
 
-.tone3 {
-  background: #71d9ea;
+.health {
+  background: #ff76ae;
 }
 
 .taskText {
@@ -133,10 +133,52 @@
   white-space: nowrap;
 }
 
-.taskText span {
+.taskMeta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   overflow: hidden;
   color: #85837c;
-  font-size: 12px;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.taskMeta > span + span::before {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin: 0 7px 2px 0;
+  border-radius: 50%;
+  background: #a7a59d;
+  content: "";
+}
+
+.lowPriority {
+  color: #668054;
+}
+
+.mediumPriority {
+  color: #77766f;
+}
+
+.highPriority {
+  color: #bd4d43;
+  font-weight: 700;
+}
+
+.repeatLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #7957ca;
+  text-transform: capitalize;
+}
+
+.taskDescription {
+  overflow: hidden;
+  color: #85837c;
+  font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

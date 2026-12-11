@@ -1,6 +1,18 @@
 import { useMemo } from "react";
-import { ArrowRight, Check, Clock3, MoreHorizontal } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  Briefcase,
+  Check,
+  Clock3,
+  Heart,
+  MoreHorizontal,
+  Pill,
+  Repeat,
+} from "lucide-react";
 import type { Reminder } from "@/lib/supabase";
+import type { ReminderCategory, ReminderPriority } from "@/lib/task-types";
+import { TASK_CATEGORIES } from "@/lib/task-options";
 import styles from "./ReminderList.module.css";
 
 export type ReminderFilter = "today" | "upcoming" | "completed" | "all";
@@ -22,6 +34,26 @@ const filters: { label: string; value: ReminderFilter }[] = [
   { label: "Upcoming", value: "upcoming" },
   { label: "Completed", value: "completed" },
 ];
+
+const categoryIcons = {
+  college: BookOpen,
+  office: Briefcase,
+  personal: Heart,
+  health: Pill,
+} satisfies Record<ReminderCategory, typeof BookOpen>;
+
+const categoryTones = {
+  college: styles.college,
+  office: styles.office,
+  personal: styles.personal,
+  health: styles.health,
+} satisfies Record<ReminderCategory, string>;
+
+const priorityTones = {
+  low: styles.lowPriority,
+  medium: styles.mediumPriority,
+  high: styles.highPriority,
+} satisfies Record<ReminderPriority, string>;
 
 function formatTime(value: string) {
   return new Intl.DateTimeFormat(undefined, {
@@ -57,7 +89,15 @@ export default function ReminderList({
       const matchesSearch =
         !query ||
         reminder.title.toLocaleLowerCase().includes(query) ||
-        (reminder.notes ?? "").toLocaleLowerCase().includes(query);
+        (reminder.notes ?? "").toLocaleLowerCase().includes(query) ||
+        Object.values(reminder.category_details)
+          .join(" ")
+          .toLocaleLowerCase()
+          .includes(query) ||
+        TASK_CATEGORIES[reminder.category].label
+          .toLocaleLowerCase()
+          .includes(query) ||
+        reminder.priority.includes(query);
       if (!matchesSearch) return false;
       if (filter === "all") return true;
       if (filter === "completed") return reminder.is_done;
@@ -124,7 +164,15 @@ export default function ReminderList({
         </div>
       ) : (
         <ul className={styles.list}>
-          {visibleReminders.map((reminder, index) => (
+          {visibleReminders.map((reminder) => {
+            const CategoryIcon = categoryIcons[reminder.category];
+            const detailSummary = Object.values(reminder.category_details)
+              .filter(Boolean)
+              .join(" · ");
+            const description = [detailSummary, reminder.notes]
+              .filter(Boolean)
+              .join(" · ");
+            return (
             <li className={styles.row} key={reminder.id}>
               <button
                 aria-label={
@@ -137,16 +185,28 @@ export default function ReminderList({
               >
                 {reminder.is_done && <Check size={14} />}
               </button>
-              <span
-                className={`${styles.taskMark} ${styles[`tone${index % 4}`]}`}
-              >
-                <Check size={19} />
+              <span className={`${styles.taskMark} ${categoryTones[reminder.category]}`}>
+                <CategoryIcon aria-hidden="true" size={19} />
               </span>
               <div className={styles.taskText}>
                 <strong className={reminder.is_done ? styles.completed : ""}>
                   {reminder.title}
                 </strong>
-                <span>{reminder.notes || "PERSONAL"}</span>
+                <span className={styles.taskMeta}>
+                  <span>{TASK_CATEGORIES[reminder.category].label}</span>
+                  <span className={priorityTones[reminder.priority]}>
+                    {reminder.priority} priority
+                  </span>
+                  {reminder.repeat_frequency !== "never" && (
+                    <span className={styles.repeatLabel}>
+                      <Repeat size={11} />
+                      {reminder.repeat_frequency}
+                    </span>
+                  )}
+                </span>
+                <span className={styles.taskDescription} title={description}>
+                  {description || "No extra details"}
+                </span>
               </div>
               <span className={styles.time}>
                 <Clock3 size={15} />
@@ -169,7 +229,8 @@ export default function ReminderList({
                 </button>
               </details>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
 

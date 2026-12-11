@@ -1,8 +1,17 @@
 import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/lib/auth";
 import { getSupabase } from "@/lib/supabase";
+import {
+  isReminderCategory,
+  isReminderPriority,
+  isReminderRepeat,
+  parseCategoryDetails,
+} from "@/lib/task-options";
 
 export const runtime = "nodejs";
+
+const reminderColumns =
+  "id, title, notes, remind_at, is_done, created_at, category, category_details, priority, repeat_frequency";
 
 export async function GET() {
   if (!(await isAuthenticated())) {
@@ -15,7 +24,7 @@ export async function GET() {
   try {
     const { data, error } = await getSupabase()
       .from("reminders")
-      .select("id, title, notes, remind_at, is_done, created_at")
+      .select(reminderColumns)
       .order("is_done", { ascending: true })
       .order("remind_at", { ascending: true });
     if (error) throw error;
@@ -37,7 +46,15 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: { title?: unknown; notes?: unknown; remindAt?: unknown };
+  let body: {
+    title?: unknown;
+    notes?: unknown;
+    remindAt?: unknown;
+    category?: unknown;
+    categoryDetails?: unknown;
+    priority?: unknown;
+    repeatFrequency?: unknown;
+  };
   try {
     body = await request.json();
   } catch {
@@ -51,6 +68,10 @@ export async function POST(request: Request) {
   const notes = typeof body.notes === "string" ? body.notes.trim() : "";
   const remindAt =
     typeof body.remindAt === "string" ? new Date(body.remindAt) : null;
+  const category = isReminderCategory(body.category) ? body.category : null;
+  const categoryDetails = category
+    ? parseCategoryDetails(category, body.categoryDetails)
+    : null;
 
   if (!title || title.length > 120) {
     return NextResponse.json(
@@ -70,6 +91,24 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
+  if (!category || !categoryDetails) {
+    return NextResponse.json(
+      { error: "Choose a valid category and category details." },
+      { status: 400 },
+    );
+  }
+  if (!isReminderPriority(body.priority)) {
+    return NextResponse.json(
+      { error: "Choose a valid priority." },
+      { status: 400 },
+    );
+  }
+  if (!isReminderRepeat(body.repeatFrequency)) {
+    return NextResponse.json(
+      { error: "Choose a valid repeat schedule." },
+      { status: 400 },
+    );
+  }
 
   try {
     const { data, error } = await getSupabase()
@@ -78,8 +117,12 @@ export async function POST(request: Request) {
         title,
         notes: notes || null,
         remind_at: remindAt.toISOString(),
+        category,
+        category_details: categoryDetails,
+        priority: body.priority,
+        repeat_frequency: body.repeatFrequency,
       })
-      .select("id, title, notes, remind_at, is_done, created_at")
+      .select(reminderColumns)
       .single();
     if (error) throw error;
     return NextResponse.json({ reminder: data }, { status: 201 });

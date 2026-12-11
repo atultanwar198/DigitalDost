@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import type { Reminder } from "@/lib/supabase";
+import type { CreateReminderInput } from "@/lib/task-types";
 import Dashboard from "@/components/dashboard/Dashboard";
 import LoginScreen from "@/components/login/LoginScreen";
 import styles from "./page.module.css";
@@ -81,22 +82,13 @@ export default function Home() {
     }
   }
 
-  async function handleCreateReminder(
-    title: string,
-    notes: string,
-    remindAt: string,
-  ) {
-    setError("");
+  async function handleCreateReminder(input: CreateReminderInput) {
     setLoading(true);
     try {
       const response = await fetch("/api/reminders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title,
-          notes,
-          remindAt: new Date(remindAt).toISOString(),
-        }),
+        body: JSON.stringify(input),
       });
       const result = await response.json();
       if (!response.ok)
@@ -106,14 +98,11 @@ export default function Home() {
           a.remind_at.localeCompare(b.remind_at),
         ),
       );
-      return true;
+      return null;
     } catch (createIssue) {
-      setError(
-        createIssue instanceof Error
-          ? createIssue.message
-          : "Couldn't save reminder.",
-      );
-      return false;
+      return createIssue instanceof Error
+        ? createIssue.message
+        : "Couldn't save reminder.";
     } finally {
       setLoading(false);
     }
@@ -130,15 +119,22 @@ export default function Home() {
       const result = await response.json();
       if (!response.ok)
         throw new Error(result.error || "Couldn't update reminder.");
-      setReminders((current) =>
-        current
-          .map((item) => (item.id === reminder.id ? result.reminder : item))
-          .sort(
-            (a, b) =>
-              Number(a.is_done) - Number(b.is_done) ||
-              a.remind_at.localeCompare(b.remind_at),
-          ),
-      );
+      setReminders((current) => {
+        const updated = current.map((item) =>
+          item.id === reminder.id ? result.reminder : item,
+        );
+        if (
+          result.nextReminder &&
+          !updated.some((item) => item.id === result.nextReminder.id)
+        ) {
+          updated.push(result.nextReminder);
+        }
+        return updated.sort(
+          (a, b) =>
+            Number(a.is_done) - Number(b.is_done) ||
+            a.remind_at.localeCompare(b.remind_at),
+        );
+      });
     } catch (updateIssue) {
       setError(
         updateIssue instanceof Error
