@@ -191,3 +191,43 @@ revoke all on function public.complete_reminder(uuid, boolean)
   from public, anon, authenticated;
 grant execute on function public.complete_reminder(uuid, boolean)
   to service_role;
+
+create table if not exists public.telegram_connections (
+  id uuid primary key default gen_random_uuid(),
+  chat_id text,
+  chat_type text,
+  telegram_username text,
+  enabled boolean not null default false,
+  connection_token text,
+  connection_expires_at timestamptz,
+  connected_at timestamptz,
+  last_message_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint telegram_connections_chat_id_unique unique (chat_id),
+  constraint telegram_connections_token_unique unique (connection_token)
+);
+
+create table if not exists public.telegram_deliveries (
+  id uuid primary key default gen_random_uuid(),
+  reminder_id uuid not null references public.reminders(id) on delete cascade,
+  chat_id text not null,
+  status text not null default 'scheduled'
+    constraint telegram_deliveries_status_check
+    check (status in ('scheduled', 'processing', 'sent', 'failed')),
+  telegram_message_id text,
+  attempt_count integer not null default 0
+    constraint telegram_deliveries_attempt_count_check
+    check (attempt_count >= 0),
+  last_error text,
+  sent_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint telegram_deliveries_reminder_unique unique (reminder_id)
+);
+
+alter table public.telegram_connections enable row level security;
+alter table public.telegram_deliveries enable row level security;
+
+grant select, insert, update, delete on table public.telegram_connections to service_role;
+grant select, insert, update, delete on table public.telegram_deliveries to service_role;

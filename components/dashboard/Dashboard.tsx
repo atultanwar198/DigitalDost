@@ -10,6 +10,7 @@ import ProgressCard from "./ProgressCard";
 import ReminderDialog from "./ReminderDialog";
 import ReminderList, { type ReminderFilter } from "./ReminderList";
 import Topbar from "./Topbar";
+import TelegramSettings from "./TelegramSettings";
 import styles from "./Dashboard.module.css";
 
 type DashboardProps = {
@@ -78,6 +79,7 @@ export default function Dashboard({
               </button>
             </div>
           )}
+          <TelegramSettings />
           <div className={styles.columns}>
             <ReminderList
               filter={filter}

@@ -1,0 +1,133 @@
+import { NextResponse } from "next/server";
+import { getSupabase } from "@/lib/supabase";
+import { callTelegramApi } from "@/lib/telegram";
+
+export const runtime = "nodejs";
+
+export async function POST(request: Request) {
+  const configuredSecret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim();
+  if (!configuredSecret) {
+    return NextResponse.json(
+      { error: "Telegram webhook secret is not configured." },
+      { status: 503 },
+    );
+  }
+
+  if (
+    request.headers.get("x-telegram-bot-api-secret-token") !== configuredSecret
+  ) {
+    return NextResponse.json(
+      { error: "Invalid webhook secret." },
+      { status: 401 },
+    );
+  }
+
+  let update: {
+    message?: {
+      text?: unknown;
+      chat?: { id?: unknown; type?: unknown };
+      from?: { username?: unknown };
+    };
+  };
+  try {
+    update = await request.json();
+  } catch {
+    return NextResponse.json({ ok: true });
+  }
+
+  const message = update.message;
+  const chatId =
+    typeof message?.chat?.id === "number" ||
+    typeof message?.chat?.id === "string"
+      ? String(message.chat.id)
+      : null;
+  const chatType =
+    typeof message?.chat?.type === "string" ? message.chat.type : null;
+  const username =
+    typeof message?.from?.username === "string" ? message.from.username : null;
+  const text = typeof message?.text === "string" ? message.text.trim() : "";
+
+  if (!chatId || !text) {
+    return NextResponse.json({ ok: true });
+  }
+
+  const supabase = getSupabase();
+
+  if (text.startsWith("/start")) {
+    const token = text.split(/\s+/)[1];
+    if (!token) {
+      await callTelegramApi("sendMessage", {
+        chat_id: chatId,
+        text: "Open DigitalDost and select Connect Telegram to get your private connection link.",
+      });
+      return NextResponse.json({ ok: true });
+    }
+
+    const now = new Date();
+    const { data: claimed, error: claimError } = await supabase
+      .from("telegram_connections")
+      .update({
+        chat_id: chatId,
+        chat_type: chatType,
+        telegram_username: username,
+        enabled: true,
+        connection_token: null,
+        connection_expires_at: null,
+        connected_at: now.toISOString(),
+        last_message_at: now.toISOString(),
+      })
+      .eq("connection_token", token)
+      .gt("connection_expires_at", now.toISOString())
+      .select("id")
+      .maybeSingle();
+    if (claimError) {
+      console.error("Could not claim Telegram connection:", claimError);
+      return NextResponse.json({ ok: true });
+    }
+
+    if (!claimed) {
+      await callTelegramApi("sendMessage", {
+        chat_id: chatId,
+        text: "This connection link is invalid or has expired. Create a new link in DigitalDost.",
+      });
+      return NextResponse.json({ ok: true });
+    }
+
+    await callTelegramApi("sendMessage", {
+      chat_id: chatId,
+      text: "DigitalDost Telegram reminders are connected. Use /stop to disable reminders.",
+    });
+  }
+
+  if (text === "/stop") {
+    await supabase
+      .from("telegram_connections")
+      .update({
+        enabled: false,
+        connection_token: null,
+        connection_expires_at: null,
+        last_message_at: new Date().toISOString(),
+      })
+      .eq("chat_id", chatId);
+    await callTelegramApi("sendMessage", {
+      chat_id: chatId,
+      text: "Telegram reminders have been disabled. Use DigitalDost to connect again.",
+    });
+  }
+
+  if (text === "/status") {
+    const { data: connection } = await supabase
+      .from("telegram_connections")
+      .select("enabled")
+      .eq("chat_id", chatId)
+      .maybeSingle();
+    await callTelegramApi("sendMessage", {
+      chat_id: chatId,
+      text: connection?.enabled
+        ? "DigitalDost Telegram reminders are enabled."
+        : "DigitalDost Telegram reminders are disabled.",
+    });
+  }
+
+  return NextResponse.json({ ok: true });
+}
