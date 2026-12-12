@@ -3,7 +3,7 @@ import styles from "./DashboardIntro.module.css";
 
 export default function DashboardIntro() {
   return (
-    <section className={styles.intro}>
+    <section className={styles.intro} id="overview">
       <div>
         <p className={styles.date}>
           <CalendarDays aria-hidden="true" size={13} />

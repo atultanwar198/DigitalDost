@@ -133,6 +133,19 @@ begin
     return null;
   end if;
 
+  if p_is_done and current_row.repeat_frequency = 'never' then
+    delete from public.reminders as reminder
+    where reminder.id = p_id
+    returning reminder.* into current_row;
+    current_row.is_done := true;
+
+    return jsonb_build_object(
+      'reminder', to_jsonb(current_row),
+      'nextReminder', null,
+      'deleted', true
+    );
+  end if;
+
   update public.reminders as reminder
   set is_done = p_is_done
   where reminder.id = p_id
@@ -182,7 +195,8 @@ begin
   return jsonb_build_object(
     'reminder', to_jsonb(current_row),
     'nextReminder',
-      case when next_row.id is null then null else to_jsonb(next_row) end
+      case when next_row.id is null then null else to_jsonb(next_row) end,
+    'deleted', false
   );
 end;
 $$;

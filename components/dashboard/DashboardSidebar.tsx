@@ -1,107 +1,137 @@
+"use client";
+
 import Link from "next/link";
 import {
-  Bell,
   CalendarDays,
   ChartNoAxesColumnIncreasing,
-  Check,
   CheckSquare,
   ChevronRight,
   Grid2X2,
+  LogOut,
+  Plus,
   Settings,
 } from "lucide-react";
+import type { DashboardSection } from "@/lib/dashboard-sections";
 import styles from "./DashboardSidebar.module.css";
 
 type DashboardSidebarProps = {
+  missedCount: number;
   pendingCount: number;
+  onAddTask: () => void;
   onSignOut: () => void;
+  section: DashboardSection;
 };
 
 const navigation = [
-  {
-    label: "Dashboard",
-    number: "01",
-    href: "#dashboard",
-    icon: Grid2X2,
-    active: true,
-  },
-  { label: "My Tasks", number: "02", href: "#tasks", icon: CheckSquare },
-  { label: "Calendar", number: "03", href: "#up-next", icon: CalendarDays },
-  { label: "Reminders", number: "04", href: "#tasks", icon: Bell },
+  { label: "Overview", section: "dashboard", icon: Grid2X2 },
+  { label: "My tasks", section: "tasks", icon: CheckSquare },
+  { label: "Up next", section: "up-next", icon: CalendarDays },
   {
     label: "Insights",
-    number: "05",
-    href: "#progress",
+    section: "insights",
     icon: ChartNoAxesColumnIncreasing,
   },
+  { label: "Telegram", section: "telegram", icon: Settings },
 ];
 
 export default function DashboardSidebar({
+  missedCount,
   pendingCount,
+  onAddTask,
   onSignOut,
+  section,
 }: DashboardSidebarProps) {
   return (
     <aside className={styles.sidebar}>
-      <Link
-        aria-label="DigitalDost dashboard"
-        className={styles.brand}
-        href="#dashboard"
-      >
-        <span className={styles.logo}>D</span>
-        <span className={styles.brandText}>
-          <strong>DIGITAL DOST</strong>
-          <small>PERSONAL OS</small>
-        </span>
-      </Link>
-
-      <div className={styles.system}>
-        <span className={styles.onlineDot} />
-        <span>SYSTEM ONLINE</span>
-        <span className={styles.systemCount}>
-          {String(pendingCount).padStart(2, "0")}
-        </span>
+      <div className={styles.header}>
+        <Link
+          aria-label="DigitalDost overview"
+          className={styles.brand}
+          href="/dashboard"
+        >
+          <span className={styles.logo}>D</span>
+          <span className={styles.brandText}>
+            <strong>DIGITAL DOST</strong>
+            <small>PERSONAL SPACE</small>
+          </span>
+        </Link>
+        <button
+          aria-label="Add a task"
+          className={styles.quickAdd}
+          onClick={onAddTask}
+          type="button"
+        >
+          <Plus aria-hidden="true" size={17} />
+          <span>Add task</span>
+        </button>
       </div>
 
-      <p className={styles.sectionLabel}>MY SPACE</p>
-      <nav aria-label="Main navigation" className={styles.navigation}>
-        {navigation.map(({ label, number, href, icon: Icon, active }) => (
-          <Link
-            aria-current={active ? "page" : undefined}
-            className={`${styles.navLink} ${active ? styles.active : ""}`}
-            href={href}
-            key={label}
-          >
-            <span className={styles.navNumber}>{number}</span>
-            <Icon aria-hidden="true" className={styles.navIcon} size={21} />
-            <span className={styles.navLabel}>{label}</span>
-            {label === "Reminders" && pendingCount > 0 && (
-              <span className={styles.count}>{pendingCount}</span>
-            )}
-            {active && <ChevronRight className={styles.arrow} size={18} />}
-          </Link>
-        ))}
+      <div aria-label={`${pendingCount} open tasks`} className={styles.status}>
+        <span className={styles.statusDot} />
+        <span className={styles.statusLabel}>OPEN TASKS</span>
+        <strong>{String(pendingCount).padStart(2, "0")}</strong>
+      </div>
+
+      <p className={styles.sectionLabel}>YOUR SPACE</p>
+      <nav aria-label="Dashboard sections" className={styles.navigation}>
+        {navigation.map(({ label, section: targetSection, icon: Icon }) => {
+          const active = section === targetSection;
+          return (
+            <Link
+              aria-current={active ? "page" : undefined}
+              className={`${styles.navLink} ${active ? styles.active : ""}`}
+              href={`/${targetSection}`}
+              key={label}
+            >
+              <Icon
+                aria-hidden="true"
+                className={styles.navIcon}
+                size={19}
+              />
+              <span className={styles.navLabel}>{label}</span>
+              {label === "My tasks" && pendingCount > 0 && (
+                <span className={styles.count}>{pendingCount}</span>
+              )}
+              {active && (
+                <ChevronRight
+                  aria-hidden="true"
+                  className={styles.arrow}
+                  size={17}
+                />
+              )}
+            </Link>
+          );
+        })}
       </nav>
 
       <div className={styles.lower}>
-        <a className={styles.navLink} href="#settings">
-          <span className={styles.navNumber}>06</span>
-          <Settings aria-hidden="true" className={styles.navIcon} size={21} />
-          <span className={styles.navLabel}>Settings</span>
-        </a>
-
+        <div className={styles.summary}>
+          <span className={styles.summaryLabel}>YOUR DAY</span>
+          <div className={styles.summaryRow}>
+            <span>Tasks to focus on</span>
+            <strong>{pendingCount}</strong>
+          </div>
+          <div className={styles.summaryRow}>
+            <span>Missed responses</span>
+            <strong className={missedCount ? styles.missedCount : ""}>
+              {missedCount}
+            </strong>
+          </div>
+        </div>
         <button
+          aria-label="Sign out of DigitalDost"
           className={styles.workspace}
-          id="settings"
           onClick={onSignOut}
           type="button"
         >
-          <span className={styles.avatar}>ME</span>
+          <span aria-hidden="true" className={styles.avatar}>
+            ME
+          </span>
           <span className={styles.workspaceText}>
             <strong>My workspace</strong>
-            <small>Personal dashboard · Sign out</small>
+            <small>Sign out</small>
           </span>
-          <span aria-hidden="true" className={styles.workspaceDots}>
-            •••
-          </span>
+          <LogOut aria-hidden="true" className={styles.signOutIcon} size={17} />
         </button>
       </div>
     </aside>
