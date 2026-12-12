@@ -14,6 +14,8 @@ export async function POST() {
     .from("telegram_connections")
     .select("chat_id, enabled")
     .eq("enabled", true)
+    .order("created_at", { ascending: false })
+    .limit(1)
     .maybeSingle();
   if (error) throw error;
   if (!connection?.chat_id) {

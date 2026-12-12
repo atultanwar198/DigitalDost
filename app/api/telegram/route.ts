@@ -13,6 +13,9 @@ export async function GET() {
   const { data, error } = await getSupabase()
     .from("telegram_connections")
     .select("chat_id, chat_type, telegram_username, enabled, connected_at")
+    .order("enabled", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(1)
     .maybeSingle();
   if (error) {
     console.error("Could not load Telegram connection:", error);
@@ -57,7 +60,15 @@ export async function POST() {
     const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
     const supabase = getSupabase();
 
-    await supabase
+    const { data: existing, error: existingError } = await supabase
+      .from("telegram_connections")
+      .select("id")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (existingError) throw existingError;
+
+    const { error: clearError } = await supabase
       .from("telegram_connections")
       .update({
         chat_id: null,
@@ -66,18 +77,29 @@ export async function POST() {
         enabled: false,
         connection_token: null,
         connection_expires_at: null,
+        updated_at: new Date().toISOString(),
       })
       .not("id", "is", null);
+    if (clearError) throw clearError;
 
-    const { data, error } = await supabase
-      .from("telegram_connections")
-      .insert({
-        enabled: false,
-        connection_token: token,
-        connection_expires_at: expiresAt,
-      })
-      .select("id")
-      .single();
+    const connectionValues = {
+      enabled: false,
+      connection_token: token,
+      connection_expires_at: expiresAt,
+      updated_at: new Date().toISOString(),
+    };
+    const { data, error } = existing
+      ? await supabase
+          .from("telegram_connections")
+          .update(connectionValues)
+          .eq("id", existing.id)
+          .select("id")
+          .single()
+      : await supabase
+          .from("telegram_connections")
+          .insert(connectionValues)
+          .select("id")
+          .single();
     if (error) throw error;
 
     return NextResponse.json({

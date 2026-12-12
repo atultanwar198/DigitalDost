@@ -23,6 +23,8 @@ export async function GET(request: Request) {
     .select("chat_id")
     .eq("enabled", true)
     .not("chat_id", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(1)
     .maybeSingle();
   if (connectionError) throw connectionError;
   if (!connection?.chat_id) {
