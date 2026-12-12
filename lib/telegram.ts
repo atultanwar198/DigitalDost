@@ -13,7 +13,12 @@ export function getTelegramBotToken() {
 }
 
 export async function callTelegramApi(
-  method: "sendMessage" | "setWebhook" | "deleteWebhook",
+  method:
+    | "sendMessage"
+    | "setWebhook"
+    | "deleteWebhook"
+    | "answerCallbackQuery"
+    | "editMessageText",
   body: Record<string, unknown>,
 ) {
   const token = getTelegramBotToken();

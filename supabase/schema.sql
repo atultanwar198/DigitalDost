@@ -221,13 +221,89 @@ create table if not exists public.telegram_deliveries (
     check (attempt_count >= 0),
   last_error text,
   sent_at timestamptz,
+  response text,
+  responded_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint telegram_deliveries_reminder_unique unique (reminder_id)
 );
+
+alter table public.telegram_deliveries
+  add column if not exists response text,
+  add column if not exists responded_at timestamptz;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'telegram_deliveries_response_check'
+      and conrelid = 'public.telegram_deliveries'::regclass
+  ) then
+    alter table public.telegram_deliveries
+      add constraint telegram_deliveries_response_check
+      check (response is null or response in ('completed', 'missed'));
+  end if;
+end
+$$;
 
 alter table public.telegram_connections enable row level security;
 alter table public.telegram_deliveries enable row level security;
 
 grant select, insert, update, delete on table public.telegram_connections to service_role;
 grant select, insert, update, delete on table public.telegram_deliveries to service_role;
+
+create or replace function public.respond_to_telegram_reminder(
+  p_delivery_id uuid,
+  p_chat_id text,
+  p_response text
+)
+returns text
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  current_delivery public.telegram_deliveries%rowtype;
+begin
+  select delivery.*
+  into current_delivery
+  from public.telegram_deliveries as delivery
+  where delivery.id = p_delivery_id
+    and delivery.chat_id = p_chat_id
+  for update;
+
+  if not found then
+    return null;
+  end if;
+
+  if current_delivery.response is not null then
+    return current_delivery.response;
+  end if;
+
+  if current_delivery.status <> 'sent'
+    or p_response is null
+    or p_response not in ('completed', 'missed')
+  then
+    return null;
+  end if;
+
+  if p_response = 'completed'
+    and public.complete_reminder(current_delivery.reminder_id, true) is null
+  then
+    return null;
+  end if;
+
+  update public.telegram_deliveries as delivery
+  set response = p_response,
+      responded_at = now(),
+      updated_at = now()
+  where delivery.id = current_delivery.id;
+
+  return p_response;
+end;
+$$;
+
+revoke all on function public.respond_to_telegram_reminder(uuid, text, text)
+  from public, anon, authenticated;
+grant execute on function public.respond_to_telegram_reminder(uuid, text, text)
+  to service_role;

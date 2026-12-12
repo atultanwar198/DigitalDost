@@ -3,6 +3,7 @@ import styles from "./ProgressCard.module.css";
 
 type ProgressCardProps = {
   completedCount: number;
+  missedCount: number;
   remainingCount: number;
   overdueCount: number;
   totalCount: number;
@@ -10,6 +11,7 @@ type ProgressCardProps = {
 
 export default function ProgressCard({
   completedCount,
+  missedCount,
   remainingCount,
   overdueCount,
   totalCount,
@@ -55,6 +57,11 @@ export default function ProgressCard({
             <i className={styles.overdueSwatch} />
             <span>Overdue</span>
             <strong>{overdueCount}</strong>
+          </li>
+          <li>
+            <i className={styles.missedSwatch} />
+            <span>Missed</span>
+            <strong>{missedCount}</strong>
           </li>
         </ul>
       </div>

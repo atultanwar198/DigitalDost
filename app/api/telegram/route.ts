@@ -53,7 +53,7 @@ export async function POST() {
     await callTelegramApi("setWebhook", {
       url: webhookUrl,
       secret_token: webhookSecret,
-      allowed_updates: ["message"],
+      allowed_updates: ["message", "callback_query"],
     });
 
     const token = createTelegramConnectionToken();

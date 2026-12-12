@@ -18,7 +18,7 @@ export default function Home() {
   const [error, setError] = useState("");
 
   const loadReminders = useCallback(async () => {
-    const response = await fetch("/api/reminders");
+    const response = await fetch("/api/reminders", { cache: "no-store" });
     const result = await response.json();
     if (!response.ok)
       throw new Error(result.error || "Couldn't load reminders.");
@@ -27,6 +27,7 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
+    let refreshInterval: ReturnType<typeof setInterval> | undefined;
     fetch("/api/auth")
       .then((response) => response.json())
       .then(async ({ authenticated }: { authenticated: boolean }) => {
@@ -38,6 +39,19 @@ export default function Home() {
         setView("app");
         try {
           await loadReminders();
+          refreshInterval = setInterval(() => {
+            if (document.visibilityState === "visible") {
+              void loadReminders().catch((loadError: unknown) => {
+                if (active) {
+                  setError(
+                    loadError instanceof Error
+                      ? loadError.message
+                      : "Couldn't refresh reminders.",
+                  );
+                }
+              });
+            }
+          }, 15000);
         } catch (loadError) {
           if (active)
             setError(
@@ -55,6 +69,7 @@ export default function Home() {
       });
     return () => {
       active = false;
+      if (refreshInterval) clearInterval(refreshInterval);
     };
   }, [loadReminders]);
 
@@ -121,7 +136,12 @@ export default function Home() {
         throw new Error(result.error || "Couldn't update reminder.");
       setReminders((current) => {
         const updated = current.map((item) =>
-          item.id === reminder.id ? result.reminder : item,
+          item.id === reminder.id
+            ? {
+                ...result.reminder,
+                telegram_delivery: item.telegram_delivery,
+              }
+            : item,
         );
         if (
           result.nextReminder &&

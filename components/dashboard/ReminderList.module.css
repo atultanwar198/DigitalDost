@@ -175,6 +175,31 @@
   text-transform: capitalize;
 }
 
+.deliveryStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+}
+
+.deliveryStatus::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.statusSent,
+.statusCompleted {
+  color: #568055;
+}
+
+.statusMissed,
+.statusFailed {
+  color: #b94a3f;
+}
+
 .taskDescription {
   overflow: hidden;
   color: #85837c;
@@ -247,6 +272,12 @@
 
 .deleteButton:hover {
   background: #fff3f0;
+}
+
+.checkbox:disabled {
+  border-color: #b94a3f;
+  background: #fff0ed;
+  cursor: not-allowed;
 }
 
 .viewAll {

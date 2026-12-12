@@ -29,4 +29,12 @@ export type Reminder = {
   category_details: CategoryDetails;
   priority: ReminderPriority;
   repeat_frequency: ReminderRepeat;
+  telegram_delivery?: TelegramDelivery | null;
+};
+
+export type TelegramDelivery = {
+  status: "scheduled" | "processing" | "sent" | "failed";
+  sent_at: string | null;
+  response: "completed" | "missed" | null;
+  responded_at: string | null;
 };

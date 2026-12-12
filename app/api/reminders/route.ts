@@ -22,13 +22,31 @@ export async function GET() {
   }
 
   try {
-    const { data, error } = await getSupabase()
+    const supabase = getSupabase();
+    const { data, error } = await supabase
       .from("reminders")
       .select(reminderColumns)
       .order("is_done", { ascending: true })
       .order("remind_at", { ascending: true });
     if (error) throw error;
-    return NextResponse.json({ reminders: data });
+
+    const reminderIds = (data ?? []).map((reminder) => reminder.id);
+    const { data: deliveries, error: deliveriesError } = reminderIds.length
+      ? await supabase
+          .from("telegram_deliveries")
+          .select("reminder_id, status, sent_at, response, responded_at")
+          .in("reminder_id", reminderIds)
+      : { data: [], error: null };
+    if (deliveriesError) throw deliveriesError;
+
+    const deliveryByReminder = new Map(
+      (deliveries ?? []).map((delivery) => [delivery.reminder_id, delivery]),
+    );
+    const reminders = (data ?? []).map((reminder) => ({
+      ...reminder,
+      telegram_delivery: deliveryByReminder.get(reminder.id) ?? null,
+    }));
+    return NextResponse.json({ reminders });
   } catch (error) {
     console.error("Could not load reminders:", error);
     return NextResponse.json(
@@ -125,7 +143,10 @@ export async function POST(request: Request) {
       .select(reminderColumns)
       .single();
     if (error) throw error;
-    return NextResponse.json({ reminder: data }, { status: 201 });
+    return NextResponse.json(
+      { reminder: { ...data, telegram_delivery: null } },
+      { status: 201 },
+    );
   } catch (error) {
     console.error("Could not create reminder:", error);
     return NextResponse.json(

@@ -15,7 +15,12 @@ import type { ReminderCategory, ReminderPriority } from "@/lib/task-types";
 import { TASK_CATEGORIES } from "@/lib/task-options";
 import styles from "./ReminderList.module.css";
 
-export type ReminderFilter = "today" | "upcoming" | "completed" | "all";
+export type ReminderFilter =
+  | "today"
+  | "upcoming"
+  | "completed"
+  | "missed"
+  | "all";
 
 type ReminderListProps = {
   reminders: Reminder[];
@@ -33,6 +38,7 @@ const filters: { label: string; value: ReminderFilter }[] = [
   { label: "Today", value: "today" },
   { label: "Upcoming", value: "upcoming" },
   { label: "Completed", value: "completed" },
+  { label: "Missed", value: "missed" },
 ];
 
 const categoryIcons = {
@@ -101,13 +107,17 @@ export default function ReminderList({
       if (!matchesSearch) return false;
       if (filter === "all") return true;
       if (filter === "completed") return reminder.is_done;
+      if (filter === "missed")
+        return reminder.telegram_delivery?.response === "missed";
+      const isMissed = reminder.telegram_delivery?.response === "missed";
       if (filter === "upcoming")
         return (
           !reminder.is_done &&
+          !isMissed &&
           !isToday(reminder.remind_at) &&
           new Date(reminder.remind_at).getTime() > now
         );
-      return !reminder.is_done && isToday(reminder.remind_at);
+      return !reminder.is_done && !isMissed && isToday(reminder.remind_at);
     });
   }, [filter, now, reminders, search]);
 
@@ -172,15 +182,44 @@ export default function ReminderList({
             const description = [detailSummary, reminder.notes]
               .filter(Boolean)
               .join(" · ");
+            const deliveryResponse = reminder.telegram_delivery?.response;
+            const deliveryStatus = reminder.telegram_delivery?.status;
+            const statusLabel =
+              deliveryResponse === "completed"
+                ? "Response · Completed"
+                : deliveryResponse === "missed"
+                  ? "Response · Missed"
+                  : deliveryStatus === "sent"
+                    ? "Sent to Telegram"
+                    : deliveryStatus === "failed"
+                      ? "Delivery failed"
+                      : null;
+            const statusTone =
+              deliveryResponse === "completed"
+                ? styles.statusCompleted
+                : deliveryResponse === "missed"
+                  ? styles.statusMissed
+                  : deliveryStatus === "failed"
+                    ? styles.statusFailed
+                    : styles.statusSent;
             return (
             <li className={styles.row} key={reminder.id}>
               <button
+                disabled={deliveryResponse === "missed"}
                 aria-label={
-                  reminder.is_done ? "Mark as not done" : "Mark as done"
+                  deliveryResponse === "missed"
+                    ? "Task marked as missed"
+                    : reminder.is_done
+                      ? "Mark as not done"
+                      : "Mark as done"
                 }
                 aria-pressed={reminder.is_done}
                 className={`${styles.checkbox} ${reminder.is_done ? styles.checked : ""}`}
-                onClick={() => onToggle(reminder, !reminder.is_done)}
+                onClick={() => {
+                  if (deliveryResponse !== "missed") {
+                    onToggle(reminder, !reminder.is_done);
+                  }
+                }}
                 type="button"
               >
                 {reminder.is_done && <Check size={14} />}
@@ -201,6 +240,11 @@ export default function ReminderList({
                     <span className={styles.repeatLabel}>
                       <Repeat size={11} />
                       {reminder.repeat_frequency}
+                    </span>
+                  )}
+                  {statusLabel && (
+                    <span className={`${styles.deliveryStatus} ${statusTone}`}>
+                      {statusLabel}
                     </span>
                   )}
                 </span>

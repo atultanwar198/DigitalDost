@@ -28,10 +28,98 @@ export async function POST(request: Request) {
       chat?: { id?: unknown; type?: unknown };
       from?: { username?: unknown };
     };
+    callback_query?: {
+      id?: unknown;
+      data?: unknown;
+      message?: {
+        message_id?: unknown;
+        chat?: { id?: unknown };
+        text?: unknown;
+      };
+    };
   };
   try {
     update = await request.json();
   } catch {
+    return NextResponse.json({ ok: true });
+  }
+
+  const callback = update.callback_query;
+  if (callback) {
+    const callbackId = typeof callback.id === "string" ? callback.id : null;
+    const callbackData =
+      typeof callback.data === "string" ? callback.data : "";
+    const chatId =
+      typeof callback.message?.chat?.id === "number" ||
+      typeof callback.message?.chat?.id === "string"
+        ? String(callback.message.chat.id)
+        : null;
+    const action = callbackData.match(
+      /^digitaldost:(completed|missed):([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i,
+    );
+
+    if (callbackId) {
+      if (!chatId || !action) {
+        await callTelegramApi("answerCallbackQuery", {
+          callback_query_id: callbackId,
+          text: "This reminder action is invalid.",
+          show_alert: true,
+        });
+        return NextResponse.json({ ok: true });
+      }
+
+      const supabase = getSupabase();
+      const { data: response, error: responseError } = await supabase.rpc(
+        "respond_to_telegram_reminder",
+        {
+          p_delivery_id: action[2],
+          p_chat_id: chatId,
+          p_response: action[1],
+        },
+      );
+      if (responseError) {
+        console.error("Could not save Telegram reminder response:", responseError);
+        throw responseError;
+      }
+
+      if (!response) {
+        await callTelegramApi("answerCallbackQuery", {
+          callback_query_id: callbackId,
+          text: "This reminder is no longer available.",
+          show_alert: true,
+        });
+        return NextResponse.json({ ok: true });
+      }
+
+      const alreadyResponded = response !== action[1];
+      await callTelegramApi("answerCallbackQuery", {
+        callback_query_id: callbackId,
+        text: alreadyResponded
+          ? `This task was already marked ${response}.`
+          : `Task marked ${response}.`,
+      });
+
+      const messageId = callback.message?.message_id;
+      if (
+        (typeof messageId === "number" || typeof messageId === "string") &&
+        chatId
+      ) {
+        const messageText =
+          typeof callback.message?.text === "string"
+            ? callback.message.text.replace(
+                /\n\nStatus: (?:completed|missed)\.$/i,
+                "",
+              )
+            : "DigitalDost reminder";
+        await callTelegramApi("editMessageText", {
+          chat_id: chatId,
+          message_id: messageId,
+          text: `${messageText}\n\nStatus: ${response}.`,
+          reply_markup: { inline_keyboard: [] },
+        });
+      }
+    }
+
     return NextResponse.json({ ok: true });
   }
 

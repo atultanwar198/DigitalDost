@@ -43,10 +43,14 @@ export default function Dashboard({
     () => [...reminders].sort((a, b) => a.remind_at.localeCompare(b.remind_at)),
     [reminders],
   );
+  const missedCount = sortedReminders.filter(
+    (reminder) => reminder.telegram_delivery?.response === "missed",
+  ).length;
   const pendingReminders = sortedReminders.filter(
-    (reminder) => !reminder.is_done,
+    (reminder) =>
+      !reminder.is_done && reminder.telegram_delivery?.response !== "missed",
   );
-  const completedCount = reminders.length - pendingReminders.length;
+  const completedCount = reminders.filter((reminder) => reminder.is_done).length;
   const overdueCount = pendingReminders.filter(
     (reminder) => new Date(reminder.remind_at).getTime() < now,
   ).length;
@@ -98,6 +102,7 @@ export default function Dashboard({
             <aside className={styles.summary} aria-label="Daily overview">
               <ProgressCard
                 completedCount={completedCount}
+                missedCount={missedCount}
                 overdueCount={overdueCount}
                 remainingCount={pendingReminders.length}
                 totalCount={reminders.length}
