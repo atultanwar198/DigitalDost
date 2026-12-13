@@ -77,9 +77,7 @@ export default function Dashboard({
   onToggleReminder,
 }: DashboardProps) {
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<ReminderFilter>(
-    defaultFilters[section],
-  );
+  const [filter, setFilter] = useState<ReminderFilter>(defaultFilters[section]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [now] = useState(() => Date.now());
 
@@ -94,7 +92,9 @@ export default function Dashboard({
     (reminder) =>
       !reminder.is_done && reminder.telegram_delivery?.response !== "missed",
   );
-  const completedCount = reminders.filter((reminder) => reminder.is_done).length;
+  const completedCount = reminders.filter(
+    (reminder) => reminder.is_done,
+  ).length;
   const overdueCount = pendingReminders.filter(
     (reminder) => new Date(reminder.remind_at).getTime() < now,
   ).length;
@@ -189,7 +189,10 @@ export default function Dashboard({
           {section === "up-next" && (
             <div className={styles.columns}>
               {reminderList}
-              <aside className={styles.summary} aria-label="Upcoming task overview">
+              <aside
+                className={styles.summary}
+                aria-label="Upcoming task overview"
+              >
                 {nextCard}
                 {progressCard}
               </aside>

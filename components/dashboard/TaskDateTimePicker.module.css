@@ -1,0 +1,410 @@
+.pickerFields {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.pickerField {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  gap: 9px;
+}
+
+.pickerLabel {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.dateLabel {
+  color: #647629;
+}
+
+.timeLabel {
+  color: #7555b5;
+}
+
+.pickerTrigger {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 51px;
+  align-items: center;
+  gap: 11px;
+  border: 1px solid;
+  padding: 0 12px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    transform 140ms ease;
+}
+
+.pickerTrigger:hover {
+  transform: translateY(-1px);
+}
+
+.pickerTrigger > span {
+  overflow: hidden;
+  flex: 1;
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dateTrigger {
+  border-color: #c9d58f;
+  background: #f5f8e6;
+  color: #647629;
+}
+
+.dateTrigger:hover,
+.dateTrigger[aria-expanded="true"] {
+  border-color: #82982e;
+  box-shadow: 0 0 0 2px #d9ff3266;
+}
+
+.timeTrigger {
+  border-color: #d2c4f1;
+  background: #f5f1ff;
+  color: #7956bd;
+}
+
+.timeTrigger:hover,
+.timeTrigger[aria-expanded="true"] {
+  border-color: #7956bd;
+  box-shadow: 0 0 0 2px #a77bff55;
+}
+
+.triggerChevron {
+  flex: 0 0 auto;
+  opacity: 0.7;
+  transition: transform 140ms ease;
+}
+
+.pickerTrigger[aria-expanded="true"] .triggerChevron {
+  transform: rotate(180deg);
+}
+
+.calendarPopover,
+.clockPopover {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 9px);
+  width: min(326px, calc(100vw - 32px));
+  border: 1px solid;
+  padding: 17px;
+  animation: popIn 130ms ease-out;
+}
+
+.calendarPopover {
+  left: 0;
+  border-color: #c9d58f;
+  background: #fffef7;
+  box-shadow: 5px 5px 0 #d9ff32;
+}
+
+.clockPopover {
+  right: 0;
+  border-color: #d2c4f1;
+  background: #fcfaff;
+  box-shadow: 5px 5px 0 #a77bff;
+}
+
+.calendarHeader,
+.monthControls,
+.clockHeader,
+.clockBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.calendarHeader {
+  margin-bottom: 17px;
+}
+
+.calendarEyebrow,
+.clockEyebrow,
+.clockSectionLabel,
+.minuteField > span {
+  color: #85837c;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.calendarHeader h3 {
+  margin: 4px 0 0;
+  color: var(--ink);
+  font-size: 19px;
+  letter-spacing: -0.04em;
+}
+
+.monthControls {
+  gap: 6px;
+}
+
+.monthControls button {
+  display: grid;
+  width: 33px;
+  height: 33px;
+  place-items: center;
+  border: 1px solid #d5d9bb;
+  background: #f5f8e6;
+  color: #647629;
+  cursor: pointer;
+}
+
+.monthControls button:hover {
+  border-color: #82982e;
+  background: #eaf3c5;
+}
+
+.weekDays,
+.calendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.weekDays {
+  margin-bottom: 7px;
+}
+
+.weekDays span {
+  color: #8d8c83;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.calendarDay {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: #34352c;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.calendarDay:hover {
+  border-color: #bdce78;
+  background: #edf4d1;
+}
+
+.otherMonth {
+  color: #aaa99f;
+}
+
+.today {
+  border-color: #9eb83b;
+  color: #647629;
+  font-weight: 800;
+}
+
+.selectedDay,
+.selectedDay:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--lime);
+  font-weight: 800;
+}
+
+.todayButton {
+  display: block;
+  margin: 13px 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: #647629;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.todayButton:hover {
+  color: var(--ink);
+}
+
+.clockHeader {
+  justify-content: flex-start;
+  gap: 11px;
+  margin-bottom: 17px;
+  border-bottom: 1px solid #e4ddf2;
+  padding-bottom: 14px;
+}
+
+.clockFace {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #bba8e7;
+  border-radius: 50%;
+  background: #f0eaff;
+  color: #7956bd;
+}
+
+.clockHeader > div {
+  display: grid;
+  gap: 3px;
+}
+
+.clockHeader strong {
+  color: #493271;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  letter-spacing: -0.04em;
+}
+
+.clockSectionLabel {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.hourGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.hourGrid button {
+  min-height: 35px;
+  border: 1px solid #e2d9f3;
+  background: #fff;
+  color: #5b4a75;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.hourGrid button:hover {
+  border-color: #a77bff;
+  background: #f5f1ff;
+}
+
+.hourGrid .selectedHour,
+.hourGrid .selectedHour:hover {
+  border-color: #7956bd;
+  background: #7956bd;
+  color: #fff;
+  font-weight: 800;
+}
+
+.clockBottom {
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.periodSwitch {
+  display: flex;
+  border: 1px solid #d2c4f1;
+  background: #f5f1ff;
+  padding: 3px;
+}
+
+.periodSwitch button {
+  min-width: 43px;
+  min-height: 31px;
+  border: 0;
+  background: transparent;
+  color: #7956bd;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.periodSwitch .selectedPeriod {
+  background: #7956bd;
+  color: #fff;
+}
+
+.minuteField {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.minuteField > span {
+  color: #7956bd;
+}
+
+.minuteField select {
+  min-width: 66px;
+  min-height: 37px;
+  border: 1px solid #d2c4f1;
+  background: #fff;
+  padding: 0 8px;
+  color: #493271;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.doneButton {
+  display: block;
+  min-width: 74px;
+  min-height: 34px;
+  margin: 15px 0 0 auto;
+  border: 1px solid #7956bd;
+  background: #7956bd;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+.doneButton:hover {
+  background: #6543a8;
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 520px) {
+  .pickerFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .calendarPopover,
+  .clockPopover {
+    width: min(326px, calc(100vw - 32px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pickerTrigger,
+  .triggerChevron {
+    transition: none;
+  }
+
+  .calendarPopover,
+  .clockPopover {
+    animation: none;
+  }
+}

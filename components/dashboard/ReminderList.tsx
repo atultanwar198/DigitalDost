@@ -55,6 +55,20 @@ const categoryTones = {
   health: styles.health,
 } satisfies Record<ReminderCategory, string>;
 
+const categoryRows = {
+  college: styles.collegeRow,
+  office: styles.officeRow,
+  personal: styles.personalRow,
+  health: styles.healthRow,
+} satisfies Record<ReminderCategory, string>;
+
+const categoryPills = {
+  college: styles.collegePill,
+  office: styles.officePill,
+  personal: styles.personalPill,
+  health: styles.healthPill,
+} satisfies Record<ReminderCategory, string>;
+
 const priorityTones = {
   low: styles.lowPriority,
   medium: styles.mediumPriority,
@@ -203,7 +217,10 @@ export default function ReminderList({
                     ? styles.statusFailed
                     : styles.statusSent;
             return (
-            <li className={styles.row} key={reminder.id}>
+            <li
+              className={`${styles.row} ${categoryRows[reminder.category]}`}
+              key={reminder.id}
+            >
               <button
                 disabled={deliveryResponse === "missed"}
                 aria-label={
@@ -232,7 +249,11 @@ export default function ReminderList({
                   {reminder.title}
                 </strong>
                 <span className={styles.taskMeta}>
-                  <span>{TASK_CATEGORIES[reminder.category].label}</span>
+                  <span
+                    className={`${styles.categoryPill} ${categoryPills[reminder.category]}`}
+                  >
+                    {TASK_CATEGORIES[reminder.category].label}
+                  </span>
                   <span className={priorityTones[reminder.priority]}>
                     {reminder.priority} priority
                   </span>

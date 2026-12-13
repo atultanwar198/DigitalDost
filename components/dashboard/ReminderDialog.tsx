@@ -4,9 +4,7 @@ import { FormEvent, useState } from "react";
 import {
   BookOpen,
   Briefcase,
-  CalendarDays,
   Check,
-  Clock3,
   Heart,
   Pill,
   Repeat,
@@ -14,7 +12,6 @@ import {
   X,
 } from "lucide-react";
 import type {
-  CategoryDetails,
   CreateReminderInput,
   ReminderCategory,
   ReminderPriority,
@@ -22,6 +19,7 @@ import type {
 } from "@/lib/task-types";
 import { localDateTimeValue } from "@/lib/reminder-format";
 import { REPEAT_FREQUENCIES, TASK_CATEGORIES } from "@/lib/task-options";
+import TaskDateTimePicker from "./TaskDateTimePicker";
 import styles from "./ReminderDialog.module.css";
 
 type ReminderDialogProps = {
@@ -44,6 +42,26 @@ const categoryStyles = {
   health: styles.health,
 } satisfies Record<ReminderCategory, string>;
 
+const categoryCardStyles = {
+  college: styles.collegeCard,
+  office: styles.officeCard,
+  personal: styles.personalCard,
+  health: styles.healthCard,
+} satisfies Record<ReminderCategory, string>;
+
+const categorySelectedStyles = {
+  college: styles.collegeSelected,
+  office: styles.officeSelected,
+  personal: styles.personalSelected,
+  health: styles.healthSelected,
+} satisfies Record<ReminderCategory, string>;
+
+const priorityStyles = {
+  low: styles.lowPriority,
+  medium: styles.mediumPriority,
+  high: styles.highPriority,
+} satisfies Record<ReminderPriority, string>;
+
 const repeatLabels: Record<ReminderRepeat, string> = {
   never: "Never",
   daily: "Daily",
@@ -62,7 +80,6 @@ export default function ReminderDialog({
     localDateTimeValue(new Date(Date.now() + 60 * 60 * 1000)),
   );
   const [category, setCategory] = useState<ReminderCategory>("college");
-  const [categoryDetails, setCategoryDetails] = useState<CategoryDetails>({});
   const [priority, setPriority] = useState<ReminderPriority>("medium");
   const [repeatFrequency, setRepeatFrequency] =
     useState<ReminderRepeat>("never");
@@ -84,7 +101,7 @@ export default function ReminderDialog({
       notes: notes.trim(),
       remindAt: remindAt.toISOString(),
       category,
-      categoryDetails,
+      categoryDetails: {},
       priority,
       repeatFrequency,
     };
@@ -152,12 +169,9 @@ export default function ReminderDialog({
                   return (
                     <button
                       aria-pressed={selected}
-                      className={`${styles.categoryButton} ${selected ? styles.categorySelected : ""}`}
+                      className={`${styles.categoryButton} ${categoryCardStyles[value]} ${selected ? `${styles.categorySelected} ${categorySelectedStyles[value]}` : ""}`}
                       key={value}
-                      onClick={() => {
-                        setCategory(value);
-                        setCategoryDetails({});
-                      }}
+                      onClick={() => setCategory(value)}
                       type="button"
                     >
                       <span className={`${styles.categoryIcon} ${categoryStyles[value]}`}>
@@ -182,39 +196,20 @@ export default function ReminderDialog({
             <legend className={styles.visuallyHidden}>
               Task date, time, priority and repeat schedule
             </legend>
-            <div className={styles.detailField}>
-              <label htmlFor="reminder-date">DUE DATE</label>
-              <span className={styles.inputIcon}>
-                <CalendarDays aria-hidden="true" size={18} />
-                <input
-                  id="reminder-date"
-                  onChange={(event) =>
-                    setDueDateTime(`${event.target.value}T${dueTime}`)
-                  }
-                  required
-                  type="date"
-                  value={dueDate}
-                />
-              </span>
-            </div>
-            <div className={styles.detailField}>
-              <label htmlFor="reminder-time">DUE TIME</label>
-              <span className={styles.inputIcon}>
-                <Clock3 aria-hidden="true" size={18} />
-                <input
-                  id="reminder-time"
-                  onChange={(event) =>
-                    setDueDateTime(`${dueDate}T${event.target.value}`)
-                  }
-                  required
-                  type="time"
-                  value={dueTime}
-                />
-              </span>
-            </div>
+            <TaskDateTimePicker
+              date={dueDate}
+              onChangeDate={(date) =>
+                setDueDateTime(`${date}T${dueTime}`)
+              }
+              onChangeTime={(time) =>
+                setDueDateTime(`${dueDate}T${time}`)
+              }
+              time={dueTime}
+            />
             <div className={styles.detailField}>
               <label htmlFor="reminder-priority">PRIORITY</label>
               <select
+                className={`${styles.prioritySelect} ${priorityStyles[priority]}`}
                 id="reminder-priority"
                 onChange={(event) =>
                   setPriority(event.target.value as ReminderPriority)
@@ -244,29 +239,6 @@ export default function ReminderDialog({
                   ))}
                 </select>
               </span>
-            </div>
-          </fieldset>
-
-          <fieldset className={styles.categoryDetails}>
-            <legend>MORE ABOUT THIS TASK</legend>
-            <div className={styles.detailFields}>
-              {TASK_CATEGORIES[category].fields.map((field) => (
-                <div className={styles.detailField} key={field.key}>
-                  <label htmlFor={`detail-${field.key}`}>{field.label}</label>
-                  <input
-                    id={`detail-${field.key}`}
-                    maxLength={120}
-                    onChange={(event) =>
-                      setCategoryDetails((current) => ({
-                        ...current,
-                        [field.key]: event.target.value,
-                      }))
-                    }
-                    placeholder={field.placeholder}
-                    value={categoryDetails[field.key] ?? ""}
-                  />
-                </div>
-              ))}
             </div>
           </fieldset>
 

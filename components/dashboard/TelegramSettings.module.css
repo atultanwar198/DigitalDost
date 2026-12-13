@@ -99,9 +99,9 @@
 }
 
 @media (max-width: 760px) {
-  .card {
-    grid-template-columns: 1fr;
-  }
+.card > *:not(.row) {
+  display: none;
+}
 
   .actions {
     grid-column: 1;
