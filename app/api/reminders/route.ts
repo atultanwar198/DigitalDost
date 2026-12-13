@@ -34,7 +34,7 @@ export async function GET() {
     const { data: deliveries, error: deliveriesError } = reminderIds.length
       ? await supabase
           .from("telegram_deliveries")
-          .select("reminder_id, status, sent_at, response, responded_at")
+          .select("reminder_id, status, sent_at")
           .in("reminder_id", reminderIds)
       : { data: [], error: null };
     if (deliveriesError) throw deliveriesError;

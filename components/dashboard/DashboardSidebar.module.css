@@ -236,10 +236,6 @@
   font-size: 11px;
 }
 
-.summaryRow .missedCount {
-  color: #ff9a7c;
-}
-
 .workspace {
   display: flex;
   align-items: center;

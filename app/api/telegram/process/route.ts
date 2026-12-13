@@ -111,7 +111,6 @@ export async function GET(request: Request) {
         "",
         reminder.title,
         reminder.notes ? `\n${reminder.notes}` : null,
-        "\nDid you complete this task?",
       ]
         .filter((value): value is string => Boolean(value))
         .join("\n");
@@ -120,20 +119,6 @@ export async function GET(request: Request) {
         const telegram = await callTelegramApi("sendMessage", {
           chat_id: connection.chat_id,
           text: reminderText,
-          reply_markup: {
-            inline_keyboard: [
-              [
-                {
-                  text: "Completed",
-                  callback_data: `digitaldost:completed:${deliveryId}`,
-                },
-                {
-                  text: "Missed",
-                  callback_data: `digitaldost:missed:${deliveryId}`,
-                },
-              ],
-            ],
-          },
         });
         const telegramMessageId =
           typeof telegram.result === "object" &&

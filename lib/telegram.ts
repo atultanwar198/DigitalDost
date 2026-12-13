@@ -1,9 +1,3 @@
-import { randomBytes } from "node:crypto";
-
-export function createTelegramConnectionToken() {
-  return randomBytes(24).toString("hex");
-}
-
 export function getTelegramBotToken() {
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
   if (!token) {
@@ -13,12 +7,7 @@ export function getTelegramBotToken() {
 }
 
 export async function callTelegramApi(
-  method:
-    | "sendMessage"
-    | "setWebhook"
-    | "deleteWebhook"
-    | "answerCallbackQuery"
-    | "editMessageText",
+  method: "sendMessage" | "deleteWebhook",
   body: Record<string, unknown>,
 ) {
   const token = getTelegramBotToken();

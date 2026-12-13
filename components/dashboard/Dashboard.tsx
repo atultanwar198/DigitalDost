@@ -12,6 +12,7 @@ import ReminderDialog from "./ReminderDialog";
 import ReminderList, { type ReminderFilter } from "./ReminderList";
 import Topbar from "./Topbar";
 import TelegramSettings from "./TelegramSettings";
+import ImportantInfo from "./ImportantInfo";
 import styles from "./Dashboard.module.css";
 
 type DashboardProps = {
@@ -48,12 +49,17 @@ const sectionCopy: Record<
   insights: {
     eyebrow: "YOUR WORKSPACE / INSIGHTS",
     title: "Your progress",
-    description: "A quick view of your tasks, overdue items, and responses.",
+    description: "A quick view of your tasks and progress.",
   },
   telegram: {
     eyebrow: "YOUR WORKSPACE / INTEGRATIONS",
     title: "Telegram reminders",
-    description: "Connect Telegram to receive reminders and respond from chat.",
+    description: "Connect Telegram to receive reminder messages.",
+  },
+  info: {
+    eyebrow: "YOUR SPACE / REFERENCE",
+    title: "Important info",
+    description: "Keep non-sensitive notes, dates, and references together.",
   },
 };
 
@@ -63,6 +69,7 @@ const defaultFilters: Record<DashboardSection, ReminderFilter> = {
   "up-next": "upcoming",
   insights: "today",
   telegram: "today",
+  info: "all",
 };
 
 export default function Dashboard({
@@ -85,20 +92,12 @@ export default function Dashboard({
     () => [...reminders].sort((a, b) => a.remind_at.localeCompare(b.remind_at)),
     [reminders],
   );
-  const missedCount = sortedReminders.filter(
-    (reminder) => reminder.telegram_delivery?.response === "missed",
-  ).length;
   const pendingReminders = sortedReminders.filter(
-    (reminder) =>
-      !reminder.is_done && reminder.telegram_delivery?.response !== "missed",
+    (reminder) => !reminder.is_done,
   );
   const completedCount = reminders.filter(
     (reminder) => reminder.is_done,
   ).length;
-  const overdueCount = pendingReminders.filter(
-    (reminder) => new Date(reminder.remind_at).getTime() < now,
-  ).length;
-  const nextReminder = pendingReminders[0];
   const reminderList = (
     <ReminderList
       filter={filter}
@@ -118,14 +117,12 @@ export default function Dashboard({
   const progressCard = (
     <ProgressCard
       completedCount={completedCount}
-      missedCount={missedCount}
-      overdueCount={overdueCount}
       remainingCount={pendingReminders.length}
       totalCount={reminders.length}
     />
   );
-  const nextCard = <NextReminderCard reminder={nextReminder} />;
-  const pageHeader = section !== "dashboard" && (
+  const nextCard = <NextReminderCard reminders={reminders} />;
+  const pageHeader = section !== "dashboard" && section !== "info" && (
     <header className={styles.pageHeader}>
       <p>{sectionCopy[section].eyebrow}</p>
       <h1>{sectionCopy[section].title}</h1>
@@ -149,7 +146,6 @@ export default function Dashboard({
   return (
     <div className={styles.dashboard} id="dashboard">
       <DashboardSidebar
-        missedCount={missedCount}
         onSignOut={onSignOut}
         onAddTask={() => setDialogOpen(true)}
         pendingCount={pendingReminders.length}
@@ -160,14 +156,18 @@ export default function Dashboard({
           onAddTask={() => setDialogOpen(true)}
           onSearch={setSearch}
           search={search}
-          showSearch={section !== "insights" && section !== "telegram"}
+          showSearch={
+            section !== "insights" &&
+            section !== "telegram" &&
+            section !== "info"
+          }
         />
         <main className={styles.content}>
           {section === "dashboard" ? <DashboardIntro /> : pageHeader}
           {errorMessage}
           {section === "dashboard" && (
             <>
-              <TelegramSettings />
+              <TelegramSettings compact />
               <div className={styles.columns}>
                 {reminderList}
                 <aside className={styles.summary} aria-label="Daily overview">
@@ -213,27 +213,20 @@ export default function Dashboard({
                     <strong>{pendingReminders.length}</strong>
                   </div>
                   <div>
-                    <span>Overdue</span>
-                    <strong>{overdueCount}</strong>
-                  </div>
-                  <div>
                     <span>Completed</span>
                     <strong>{completedCount}</strong>
                   </div>
-                  <div>
-                    <span>Missed</span>
-                    <strong>{missedCount}</strong>
-                  </div>
                 </div>
                 <p className={styles.snapshotNote}>
-                  Mark reminders from Telegram or your task list to keep these
-                  numbers up to date.
+                  Mark tasks complete in DigitalDost to keep these numbers up
+                  to date.
                 </p>
               </section>
               {nextCard}
             </div>
           )}
           {section === "telegram" && <TelegramSettings />}
+          {section === "info" && <ImportantInfo />}
         </main>
       </div>
       {dialogOpen && (

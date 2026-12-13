@@ -35,6 +35,4 @@ export type Reminder = {
 export type TelegramDelivery = {
   status: "scheduled" | "processing" | "sent" | "failed";
   sent_at: string | null;
-  response: "completed" | "missed" | null;
-  responded_at: string | null;
 };

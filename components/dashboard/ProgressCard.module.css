@@ -103,14 +103,6 @@
   background: #a77bff;
 }
 
-.overdueSwatch {
-  background: #d6d4cc;
-}
-
-.missedSwatch {
-  background: #e48c6a;
-}
-
 .encouragement {
   display: flex;
   align-items: center;

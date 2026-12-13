@@ -4,6 +4,7 @@ export const dashboardSections = [
   "up-next",
   "insights",
   "telegram",
+  "info",
 ] as const;
 
 export type DashboardSection = (typeof dashboardSections)[number];

@@ -10,12 +10,12 @@ import {
   LogOut,
   Plus,
   Settings,
+  StickyNote,
 } from "lucide-react";
 import type { DashboardSection } from "@/lib/dashboard-sections";
 import styles from "./DashboardSidebar.module.css";
 
 type DashboardSidebarProps = {
-  missedCount: number;
   pendingCount: number;
   onAddTask: () => void;
   onSignOut: () => void;
@@ -32,10 +32,10 @@ const navigation = [
     icon: ChartNoAxesColumnIncreasing,
   },
   { label: "Telegram", section: "telegram", icon: Settings },
+  { label: "Important info", section: "info", icon: StickyNote },
 ];
 
 export default function DashboardSidebar({
-  missedCount,
   pendingCount,
   onAddTask,
   onSignOut,
@@ -110,12 +110,6 @@ export default function DashboardSidebar({
           <div className={styles.summaryRow}>
             <span>Tasks to focus on</span>
             <strong>{pendingCount}</strong>
-          </div>
-          <div className={styles.summaryRow}>
-            <span>Missed responses</span>
-            <strong className={missedCount ? styles.missedCount : ""}>
-              {missedCount}
-            </strong>
           </div>
         </div>
         <button

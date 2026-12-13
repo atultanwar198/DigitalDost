@@ -321,3 +321,25 @@ revoke all on function public.respond_to_telegram_reminder(uuid, text, text)
   from public, anon, authenticated;
 grant execute on function public.respond_to_telegram_reminder(uuid, text, text)
   to service_role;
+
+create table if not exists public.important_info (
+  id uuid primary key default gen_random_uuid(),
+  title text not null
+    constraint important_info_title_check
+    check (char_length(title) between 1 and 100),
+  category text not null
+    constraint important_info_category_check
+    check (category in ('note', 'date', 'reference', 'other')),
+  details text not null default ''
+    constraint important_info_details_check
+    check (char_length(details) <= 2000),
+  important_date date,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint important_info_date_required
+    check (category <> 'date' or important_date is not null)
+);
+
+alter table public.important_info enable row level security;
+revoke all on table public.important_info from public, anon, authenticated;
+grant select, insert, update, delete on table public.important_info to service_role;

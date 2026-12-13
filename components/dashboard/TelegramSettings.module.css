@@ -1,110 +1,243 @@
 .card {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 16px;
+  gap: 18px;
   margin-top: 22px;
   border: 1px solid #deded6;
   background: #fff;
-  padding: 18px;
-  box-shadow: 5px 5px 0 #e8e8df;
+  padding: 20px;
+  box-shadow: 4px 4px 0 #e8e8df;
 }
 
-.eyebrow {
-  margin: 0 0 5px;
-  color: #777982;
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.13em;
-}
-
-.card h2 {
-  margin: 0;
-  font-size: 16px;
-  letter-spacing: -0.02em;
-}
-
-.row {
+.compactWrap {
   display: flex;
-  grid-column: 1;
-  align-items: center;
-  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 22px;
 }
 
-.row div {
+.compactLink {
   display: grid;
-  gap: 2px;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 2px solid #deded6;
+  border-radius: 12px;
+  background: #fff;
+  color: #229ed9;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
 }
 
-.row small {
+.compactLink:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px #17151d1a;
+}
+
+.compactLink:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.compactConnected {
+  border-color: #76a600;
+}
+
+.compactDisconnected {
+  border-color: #c58a42;
+}
+
+.compactChecking {
+  border-color: #aaa;
+}
+
+.compactError {
+  border-color: #b94a3f;
+}
+
+.header {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 12px;
+  background: #229ed9;
+  color: #fff;
+}
+
+.title {
+  min-width: 0;
+}
+
+.title h2 {
+  margin: 0;
+  font-size: 17px;
+  letter-spacing: -0.03em;
+}
+
+.title p,
+.note {
+  margin: 4px 0 0;
   color: #777982;
+  font-size: 13px;
+}
+
+.badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  border: 1px solid #deded6;
+  border-radius: 999px;
+  padding: 6px 10px;
+  color: #777982;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.connected {
+  border-color: #d7e5bf;
+  background: #f5f8ee;
+  color: #4d6820;
 }
 
 .dot {
-  width: 9px;
-  height: 9px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: #aaa;
 }
 
-.online {
+.connected .dot {
   background: #76a600;
-  box-shadow: 0 0 8px #bada5577;
+}
+
+.content {
+  display: grid;
+  gap: 13px;
+  padding-left: 54px;
+}
+
+.note {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.note a {
+  color: #4d5c20;
+  font-weight: 700;
+}
+
+.notice,
+.feedback {
+  margin: 0;
+  border-radius: 5px;
+  background: #f6f5ef;
+  padding: 10px 12px;
+  color: #777982;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.feedback {
+  background: #f5f8ee;
+  color: #4d6820;
+}
+
+.link {
+  width: fit-content;
+  color: #4d5c20;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.chatIdField {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 7px 9px;
+  align-items: center;
+  max-width: 420px;
+}
+
+.chatIdField label {
+  grid-column: 1 / -1;
+  color: #777982;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.chatIdField input {
+  min-width: 0;
+  min-height: 42px;
+  border: 1px solid #deded6;
+  border-radius: 4px;
+  padding: 0 11px;
+  font: inherit;
 }
 
 .actions {
   display: flex;
-  grid-column: 2;
-  grid-row: 1 / span 2;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
-.actions button {
+.actions button,
+.chatIdField button {
   min-height: 42px;
   border: 1px solid var(--ink);
+  border-radius: 4px;
   background: var(--lime);
-  padding: 0 13px;
+  padding: 0 14px;
   color: var(--ink);
   cursor: pointer;
+  font: inherit;
+  font-size: 12px;
   font-weight: 800;
-}
-
-.actions button:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
 }
 
 .actions .disconnect {
   background: #fff;
 }
 
-.notice,
-.status,
-.message {
-  grid-column: 1 / -1;
-  margin: 0;
-  color: #777982;
-  font-size: 13px;
+.actions button:disabled,
+.chatIdField button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
-.message {
-  color: #4d5c20;
-}
+@media (max-width: 560px) {
+  .card {
+    gap: 15px;
+    padding: 16px;
+  }
 
-.link {
-  grid-column: 1 / -1;
-  color: #4d5c20;
-  font-size: 13px;
-  font-weight: 800;
-}
+  .header {
+    flex-wrap: wrap;
+  }
 
-@media (max-width: 760px) {
-.card > *:not(.row) {
-  display: none;
-}
+  .badge {
+    margin-left: 54px;
+  }
 
-  .actions {
-    grid-column: 1;
-    grid-row: auto;
+  .content {
+    padding-left: 0;
+  }
+
+  .chatIdField {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

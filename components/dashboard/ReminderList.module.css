@@ -250,12 +250,10 @@
   content: "";
 }
 
-.statusSent,
-.statusCompleted {
+.statusSent {
   color: #568055;
 }
 
-.statusMissed,
 .statusFailed {
   color: #b94a3f;
 }
@@ -332,12 +330,6 @@
 
 .deleteButton:hover {
   background: #fff3f0;
-}
-
-.checkbox:disabled {
-  border-color: #b94a3f;
-  background: #fff0ed;
-  cursor: not-allowed;
 }
 
 .viewAll {

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/lib/auth";
 import { getSupabase } from "@/lib/supabase";
-import { callTelegramApi, createTelegramConnectionToken } from "@/lib/telegram";
+import { callTelegramApi } from "@/lib/telegram";
 
 export const runtime = "nodejs";
 
@@ -26,38 +26,38 @@ export async function GET() {
   }
 
   return NextResponse.json({
-    configured: Boolean(process.env.TELEGRAM_BOT_TOKEN),
+    configured: Boolean(process.env.TELEGRAM_BOT_TOKEN?.trim()),
+    botUsername:
+      process.env.TELEGRAM_BOT_USERNAME?.trim().replace(/^@/, "") ?? null,
     connection: data,
   });
 }
 
-export async function POST() {
+export async function POST(request: Request) {
   if (!(await isAuthenticated())) {
     return NextResponse.json({ error: "Sign in to continue." }, { status: 401 });
   }
 
+  let body: { chatId?: unknown };
   try {
-    const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim();
-    if (!webhookSecret) {
-      throw new Error("TELEGRAM_WEBHOOK_SECRET is not configured.");
-    }
-    const botUsername = process.env.TELEGRAM_BOT_USERNAME?.replace(/^@/, "");
-    if (!botUsername) {
-      throw new Error("TELEGRAM_BOT_USERNAME is not configured.");
-    }
-    const webhookUrl = process.env.TELEGRAM_WEBHOOK_URL?.trim();
-    if (!webhookUrl) {
-      throw new Error("TELEGRAM_WEBHOOK_URL is not configured.");
-    }
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+  }
+  const chatId = typeof body.chatId === "string" ? body.chatId.trim() : "";
+  if (!/^-?\d+$/.test(chatId)) {
+    return NextResponse.json(
+      { error: "Enter a valid numeric Telegram chat ID." },
+      { status: 400 },
+    );
+  }
 
-    await callTelegramApi("setWebhook", {
-      url: webhookUrl,
-      secret_token: webhookSecret,
-      allowed_updates: ["message", "callback_query"],
+  try {
+    await callTelegramApi("deleteWebhook", { drop_pending_updates: true });
+    await callTelegramApi("sendMessage", {
+      chat_id: chatId,
+      text: "DigitalDost is connected. Reminders will be sent here.",
     });
-
-    const token = createTelegramConnectionToken();
-    const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
     const supabase = getSupabase();
 
     const { data: existing, error: existingError } = await supabase
@@ -83,9 +83,13 @@ export async function POST() {
     if (clearError) throw clearError;
 
     const connectionValues = {
-      enabled: false,
-      connection_token: token,
-      connection_expires_at: expiresAt,
+      chat_id: chatId,
+      chat_type: "private",
+      telegram_username: null,
+      enabled: true,
+      connection_token: null,
+      connection_expires_at: null,
+      connected_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
     const { data, error } = existing
@@ -93,22 +97,18 @@ export async function POST() {
           .from("telegram_connections")
           .update(connectionValues)
           .eq("id", existing.id)
-          .select("id")
+          .select("chat_id, chat_type, telegram_username, enabled, connected_at")
           .single()
       : await supabase
           .from("telegram_connections")
           .insert(connectionValues)
-          .select("id")
+          .select("chat_id, chat_type, telegram_username, enabled, connected_at")
           .single();
     if (error) throw error;
 
-    return NextResponse.json({
-      connectionUrl: `https://t.me/${botUsername}?start=${token}`,
-      expiresAt,
-      connectionId: data.id,
-    });
+    return NextResponse.json({ connection: data });
   } catch (error) {
-    console.error("Could not start Telegram connection:", error);
+    console.error("Could not connect Telegram:", error);
     return NextResponse.json(
       {
         error:
