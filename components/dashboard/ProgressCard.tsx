@@ -23,33 +23,36 @@ export default function ProgressCard({
       id="progress"
     >
       <p className={styles.eyebrow}>KEEP GOING</p>
-      <h2 id="progress-heading">DAILY PROGRESS</h2>
+      <div className={styles.heading}>
+        <h2 id="progress-heading">TASK PROGRESS</h2>
+        <strong className={styles.percentage}>
+          {percentage}
+          <span>%</span>
+        </strong>
+      </div>
       <div className={styles.stats}>
         <div
           aria-label={`${percentage}% of tasks completed`}
-          className={styles.chart}
-          role="img"
-          style={{
-            background: `conic-gradient(var(--lime) 0% ${percentage}%, #e5e3dd ${percentage}% 100%)`,
-          }}
+          aria-valuemax={100}
+          aria-valuemin={0}
+          aria-valuenow={percentage}
+          className={styles.track}
+          role="progressbar"
         >
-          <div className={styles.chartCenter}>
-            <strong>{percentage}%</strong>
-            <small>DONE</small>
-          </div>
+          <span className={styles.progress} style={{ width: `${percentage}%` }} />
         </div>
-        <ul className={styles.legend}>
-          <li>
-            <i className={styles.doneSwatch} />
+        <div className={styles.counts}>
+          <div>
+            <span className={styles.doneSwatch} />
             <span>Completed</span>
             <strong>{completedCount}</strong>
-          </li>
-          <li>
-            <i className={styles.remainingSwatch} />
+          </div>
+          <div>
+            <span className={styles.remainingSwatch} />
             <span>Remaining</span>
             <strong>{remainingCount}</strong>
-          </li>
-        </ul>
+          </div>
+        </div>
       </div>
       <p className={styles.encouragement}>
         <Sparkles aria-hidden="true" size={16} />

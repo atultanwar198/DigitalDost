@@ -16,7 +16,6 @@ type RouteContext = { params: Promise<{ id: string }> };
 type CompletionResult = {
   reminder: Reminder;
   nextReminder: Reminder | null;
-  deleted: boolean;
 };
 
 function isCompletionResult(value: unknown): value is CompletionResult {
@@ -25,7 +24,6 @@ function isCompletionResult(value: unknown): value is CompletionResult {
   if (
     typeof result.reminder !== "object" ||
     result.reminder === null ||
-    typeof result.deleted !== "boolean" ||
     (result.nextReminder !== null &&
       (typeof result.nextReminder !== "object" ||
         result.nextReminder === null))

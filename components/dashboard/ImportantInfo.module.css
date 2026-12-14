@@ -521,21 +521,57 @@
 }
 
 @media (max-width: 580px) {
+  .board {
+    gap: 12px;
+    border-radius: 14px;
+    padding: 12px;
+  }
+
   .hero {
     min-height: 0;
     align-items: flex-start;
     flex-direction: column;
+    gap: 12px;
+    border-radius: 12px;
+    padding: 18px;
+  }
+
+  .kicker {
+    margin-bottom: 8px;
+    font-size: 9px;
+  }
+
+  .hero h2 {
+    font-size: 29px;
+  }
+
+  .intro {
+    margin-top: 9px;
+    font-size: 11px;
   }
 
   .heroAside {
     width: 100%;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto 1fr;
     align-items: center;
     justify-items: start;
+    gap: 3px 8px;
   }
 
   .entryLabel {
     margin: 0;
+    font-size: 8px;
+  }
+
+  .entryCount {
+    font-size: 21px;
+  }
+
+  .heroAside .addButton {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 38px;
+    margin-top: 5px;
   }
 
   .heroShape {
@@ -552,14 +588,70 @@
 
   .filters button {
     flex: 0 0 auto;
+    min-height: 31px;
+    padding: 0 9px;
+    font-size: 10px;
   }
 
   .grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
   }
 
   .card:nth-child(5n + 1) {
     grid-column: auto;
+    min-height: 150px;
+  }
+
+  .card {
+    min-height: 150px;
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .typeIcon {
+    width: 29px;
+    height: 29px;
+  }
+
+  .iconButton {
+    width: 30px;
+    height: 30px;
+  }
+
+  .card h3 {
+    max-width: 100%;
+    margin-top: 13px;
+    font-size: 18px;
+  }
+
+  .details {
+    max-width: 100%;
+    margin-top: 7px;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .dateLabel {
+    gap: 5px;
+    padding: 6px 8px;
+    font-size: 9px;
+  }
+
+  .cardMark {
+    right: 7px;
+    bottom: -27px;
+    font-size: 112px;
+  }
+
+  .editor {
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .emptyState {
+    min-height: 180px;
+    padding: 18px;
   }
 
   .formGrid {

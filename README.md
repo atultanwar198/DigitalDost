@@ -7,7 +7,7 @@ A private, single-user reminder app built with Next.js, React, Tailwind CSS, sha
 1. Install Node.js 20.9 or newer.
 2. Create a Supabase project at [supabase.com](https://supabase.com).
 3. In the Supabase SQL Editor, run [`supabase/schema.sql`](./supabase/schema.sql).
-   If you already ran an earlier version, run the updated script again to add task fields, repeat-task support, Telegram delivery tracking, and the Important Info page.
+   If you already ran an earlier version, run the updated script again to add task fields, repeat-task support, Telegram delivery tracking, the Important Info page, and the latest task-completion behavior.
 4. Copy `.env.example` to `.env.local` and fill in:
    - `NEXT_PUBLIC_SUPABASE_URL`: the project URL from Supabase settings.
    - `SUPABASE_SERVICE_ROLE_KEY`: the project service-role key. Keep it private; it is only read by server routes.
@@ -24,7 +24,7 @@ A private, single-user reminder app built with Next.js, React, Tailwind CSS, sha
 
 The login uses a signed, HTTP-only session cookie. Reminder API routes require that session, and all database access stays on the server. The Supabase service-role key bypasses Row Level Security, so never expose it in client-side code or commit `.env.local`.
 
-Tasks include a category, category-specific details, priority, notes, and an optional repeat schedule. Completing a one-time task deletes it; completing a repeating task creates its next occurrence in the same series. When Telegram is connected and the scheduler is configured, due reminders are sent as Telegram messages.
+Tasks include a category, category-specific details, priority, notes, and an optional repeat schedule. Completing a task keeps it in the Completed section; only an explicit delete action removes it. Completing a repeating task also creates its next occurrence in the same series. When Telegram is connected and the scheduler is configured, due reminders are sent as Telegram messages without deleting the task.
 Dashboard sections have direct routes: `/dashboard`, `/tasks`, `/up-next`, `/insights`, `/telegram`, and `/info`. The root route (`/`) opens the overview.
 
 The **Important Info** page stores notes, important dates, and non-sensitive reference IDs in Supabase. Do not store passwords, OTPs, financial details, or government ID numbers there.

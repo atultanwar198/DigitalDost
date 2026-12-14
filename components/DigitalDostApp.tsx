@@ -140,10 +140,6 @@ export default function DigitalDostApp({ section }: DigitalDostAppProps) {
       if (!response.ok)
         throw new Error(result.error || "Couldn't update reminder.");
       setReminders((current) => {
-        if (result.deleted) {
-          return current.filter((item) => item.id !== reminder.id);
-        }
-
         const updated = current.map((item) =>
           item.id === reminder.id
             ? {

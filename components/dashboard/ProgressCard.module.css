@@ -5,12 +5,19 @@
 }
 
 .eyebrow {
-  margin: 0 0 16px;
+  margin: 0 0 10px;
   color: #797870;
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.17em;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .card h2 {
@@ -21,76 +28,65 @@
   letter-spacing: -0.055em;
 }
 
-.stats {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 27px 5px 20px;
-}
-
-.chart {
-  display: grid;
-  width: 142px;
-  height: 142px;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 50%;
-  transform: rotate(-90deg);
-}
-
-.chartCenter {
-  display: flex;
-  width: 106px;
-  height: 106px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: #fffefa;
-  transform: rotate(90deg);
-}
-
-.chartCenter strong {
+.percentage {
   color: var(--ink);
-  font-size: 27px;
-  letter-spacing: -0.06em;
-}
-
-.chartCenter small {
-  margin-top: 3px;
-  color: #828079;
   font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-size: 30px;
+  letter-spacing: -0.07em;
+  line-height: 1;
 }
 
-.legend {
-  display: grid;
-  min-width: 137px;
-  gap: 13px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.legend li {
-  display: grid;
-  grid-template-columns: 9px 1fr auto;
-  align-items: center;
-  gap: 8px;
+.percentage span {
+  margin-left: 2px;
   color: #77766f;
-  font-size: 12px;
+  font-size: 16px;
 }
 
-.legend li strong {
+.stats {
+  display: grid;
+  gap: 17px;
+  padding: 23px 0 20px;
+}
+
+.track {
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e9e7e0;
+}
+
+.progress {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lime);
+  transition: width 240ms ease;
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.counts > div {
+  display: grid;
+  grid-template-columns: 8px 1fr auto;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #e6e4dd;
+  padding: 10px;
+  color: #77766f;
+  font-size: 11px;
+}
+
+.counts strong {
   color: var(--ink);
   font-family: var(--font-mono);
   font-size: 12px;
 }
 
-.legend i {
+.counts > div > span:first-child {
   width: 8px;
   height: 8px;
 }
@@ -100,7 +96,7 @@
 }
 
 .remainingSwatch {
-  background: #a77bff;
+  background: #b6b3aa;
 }
 
 .encouragement {
@@ -123,21 +119,12 @@
   .card {
     padding: 20px;
   }
-
-  .chart {
-    width: 120px;
-    height: 120px;
-  }
-
-  .chartCenter {
-    width: 90px;
-    height: 90px;
-  }
 }
 
 @media (max-width: 540px) {
-  .stats {
-    justify-content: flex-start;
-    gap: 32px;
+  .counts > div {
+    gap: 5px;
+    padding: 9px 7px;
+    font-size: 10px;
   }
 }
