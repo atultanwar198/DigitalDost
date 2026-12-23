@@ -19,10 +19,12 @@ export type ReminderFilter =
   | "today"
   | "upcoming"
   | "completed"
+  | "daily"
   | "all";
 
 type ReminderListProps = {
   reminders: Reminder[];
+  heading: string;
   search: string;
   now: number;
   filter: ReminderFilter;
@@ -31,12 +33,14 @@ type ReminderListProps = {
   onViewAll: () => void;
   onToggle: (reminder: Reminder, isDone: boolean) => void;
   onDelete: (reminder: Reminder) => void;
+  showDate: boolean;
 };
 
 const filters: { label: string; value: ReminderFilter }[] = [
   { label: "Today", value: "today" },
   { label: "Upcoming", value: "upcoming" },
   { label: "Completed", value: "completed" },
+  { label: "Daily", value: "daily" },
 ];
 
 const categoryIcons = {
@@ -73,8 +77,11 @@ const priorityTones = {
   high: styles.highPriority,
 } satisfies Record<ReminderPriority, string>;
 
-function formatTime(value: string) {
+function formatTime(value: string, showDate: boolean) {
   return new Intl.DateTimeFormat(undefined, {
+    ...(showDate
+      ? { weekday: "short", month: "short", day: "numeric" }
+      : {}),
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(value));
@@ -92,6 +99,7 @@ function isToday(value: string) {
 
 export default function ReminderList({
   reminders,
+  heading,
   search,
   now,
   filter,
@@ -100,6 +108,7 @@ export default function ReminderList({
   onViewAll,
   onToggle,
   onDelete,
+  showDate,
 }: ReminderListProps) {
   const visibleReminders = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
@@ -119,6 +128,8 @@ export default function ReminderList({
       if (!matchesSearch) return false;
       if (filter === "all") return true;
       if (filter === "completed") return reminder.is_done;
+      if (filter === "daily")
+        return reminder.repeat_frequency === "daily" && !reminder.is_done;
       if (filter === "upcoming")
         return (
           !reminder.is_done &&
@@ -138,7 +149,7 @@ export default function ReminderList({
       <div className={styles.heading}>
         <div>
           <p className={styles.eyebrow}>GET IT DONE</p>
-          <h2 id="tasks-heading">MY TASKS</h2>
+          <h2 id="tasks-heading">{heading}</h2>
         </div>
         <div aria-label="Filter tasks" className={styles.tabs} role="tablist">
           {filters.map(({ label, value }) => (
@@ -222,6 +233,15 @@ export default function ReminderList({
                 </strong>
                 <span className={styles.taskMeta}>
                   <span
+                    className={
+                      reminder.is_done
+                        ? styles.statusDone
+                        : styles.statusPending
+                    }
+                  >
+                    {reminder.is_done ? "Done" : "Not done"}
+                  </span>
+                  <span
                     className={`${styles.categoryPill} ${categoryPills[reminder.category]}`}
                   >
                     {TASK_CATEGORIES[reminder.category].label}
@@ -247,7 +267,7 @@ export default function ReminderList({
               </div>
               <span className={styles.time}>
                 <Clock3 size={15} />
-                {formatTime(reminder.remind_at)}
+                {formatTime(reminder.remind_at, showDate)}
               </span>
               <details className={styles.more}>
                 <summary

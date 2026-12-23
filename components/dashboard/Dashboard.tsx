@@ -41,6 +41,11 @@ const sectionCopy: Record<
     title: "My tasks",
     description: "Keep everything you need to do in one clear place.",
   },
+  daily: {
+    eyebrow: "YOUR WORKSPACE / DAILY",
+    title: "Daily tasks",
+    description: "Keep recurring daily tasks visible and track each occurrence.",
+  },
   "up-next": {
     eyebrow: "YOUR WORKSPACE / UP NEXT",
     title: "Coming up",
@@ -66,6 +71,7 @@ const sectionCopy: Record<
 const defaultFilters: Record<DashboardSection, ReminderFilter> = {
   dashboard: "today",
   tasks: "all",
+  daily: "daily",
   "up-next": "upcoming",
   insights: "today",
   telegram: "today",
@@ -92,10 +98,16 @@ export default function Dashboard({
     () => [...reminders].sort((a, b) => a.remind_at.localeCompare(b.remind_at)),
     [reminders],
   );
-  const pendingReminders = sortedReminders.filter(
+  const sectionReminders =
+    section === "daily"
+      ? sortedReminders.filter(
+          (reminder) => reminder.repeat_frequency === "daily",
+        )
+      : sortedReminders;
+  const pendingReminders = sectionReminders.filter(
     (reminder) => !reminder.is_done,
   );
-  const completedCount = reminders.filter(
+  const completedCount = sectionReminders.filter(
     (reminder) => reminder.is_done,
   ).length;
   const reminderList = (
@@ -109,19 +121,21 @@ export default function Dashboard({
         setFilter("all");
       }}
       onToggle={onToggleReminder}
-      reminders={sortedReminders}
+      reminders={sectionReminders}
+      heading={section === "daily" ? "DAILY TASKS" : "MY TASKS"}
       now={now}
       search={search}
+      showDate={section === "daily"}
     />
   );
   const progressCard = (
     <ProgressCard
       completedCount={completedCount}
       remainingCount={pendingReminders.length}
-      totalCount={reminders.length}
+      totalCount={sectionReminders.length}
     />
   );
-  const nextCard = <NextReminderCard reminders={reminders} />;
+  const nextCard = <NextReminderCard reminders={sectionReminders} />;
   const pageHeader = section !== "dashboard" && section !== "info" && (
     <header className={styles.pageHeader}>
       <p>{sectionCopy[section].eyebrow}</p>
@@ -148,7 +162,7 @@ export default function Dashboard({
       <DashboardSidebar
         onSignOut={onSignOut}
         onAddTask={() => setDialogOpen(true)}
-        pendingCount={pendingReminders.length}
+        pendingCount={reminders.filter((reminder) => !reminder.is_done).length}
         section={section}
       />
       <div className={styles.main}>
@@ -181,6 +195,15 @@ export default function Dashboard({
             <div className={styles.columns}>
               {reminderList}
               <aside className={styles.summary} aria-label="Task overview">
+                {progressCard}
+                {nextCard}
+              </aside>
+            </div>
+          )}
+          {section === "daily" && (
+            <div className={styles.columns}>
+              {reminderList}
+              <aside className={styles.summary} aria-label="Daily task overview">
                 {progressCard}
                 {nextCard}
               </aside>
@@ -231,6 +254,7 @@ export default function Dashboard({
       </div>
       {dialogOpen && (
         <ReminderDialog
+          defaultRepeatFrequency={section === "daily" ? "daily" : "never"}
           isSaving={isCreating}
           onClose={() => setDialogOpen(false)}
           onCreate={onCreateReminder}

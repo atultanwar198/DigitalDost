@@ -23,6 +23,7 @@ import TaskDateTimePicker from "./TaskDateTimePicker";
 import styles from "./ReminderDialog.module.css";
 
 type ReminderDialogProps = {
+  defaultRepeatFrequency?: ReminderRepeat;
   isSaving: boolean;
   onClose: () => void;
   onCreate: (input: CreateReminderInput) => Promise<string | null>;
@@ -70,6 +71,7 @@ const repeatLabels: Record<ReminderRepeat, string> = {
 };
 
 export default function ReminderDialog({
+  defaultRepeatFrequency = "never",
   isSaving,
   onClose,
   onCreate,
@@ -82,7 +84,7 @@ export default function ReminderDialog({
   const [category, setCategory] = useState<ReminderCategory>("college");
   const [priority, setPriority] = useState<ReminderPriority>("medium");
   const [repeatFrequency, setRepeatFrequency] =
-    useState<ReminderRepeat>("never");
+    useState<ReminderRepeat>(defaultRepeatFrequency);
   const [formError, setFormError] = useState("");
 
   const [dueDate, dueTime] = dueDateTime.split("T");

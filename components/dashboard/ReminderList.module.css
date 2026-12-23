@@ -161,7 +161,7 @@
   white-space: nowrap;
 }
 
-.taskMeta > span + span::before {
+.taskMeta > span + span:not(.statusDone):not(.statusPending)::before {
   display: inline-block;
   width: 3px;
   height: 3px;
@@ -233,6 +233,23 @@
   gap: 4px;
   color: #7957ca;
   text-transform: capitalize;
+}
+
+.statusDone,
+.statusPending {
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-weight: 700;
+}
+
+.statusDone {
+  background: #edf6e9;
+  color: #46743d;
+}
+
+.statusPending {
+  background: #fff5e4;
+  color: #8a641c;
 }
 
 .deliveryStatus {

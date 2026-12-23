@@ -109,6 +109,89 @@ alter table public.reminders enable row level security;
 -- The app accesses reminders only from its server using the service-role key.
 grant select, insert, update, delete on table public.reminders to service_role;
 
+create or replace function public.ensure_next_reminder(p_id uuid)
+returns jsonb
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  current_row public.reminders%rowtype;
+  next_row public.reminders%rowtype;
+  next_due_at timestamptz;
+begin
+  select reminder.*
+  into current_row
+  from public.reminders as reminder
+  where reminder.id = p_id
+  for update;
+
+  if not found or current_row.repeat_frequency = 'never' then
+    return null;
+  end if;
+
+  select reminder.*
+  into next_row
+  from public.reminders as reminder
+  where reminder.series_id = current_row.series_id
+    and reminder.occurrence_number = current_row.occurrence_number + 1;
+
+  if found then
+    return to_jsonb(next_row);
+  end if;
+
+  next_due_at := current_row.remind_at;
+  loop
+    next_due_at := next_due_at + case current_row.repeat_frequency
+      when 'daily' then interval '1 day'
+      when 'weekly' then interval '1 week'
+      when 'monthly' then interval '1 month'
+    end;
+    exit when next_due_at > now();
+  end loop;
+
+  insert into public.reminders (
+    title,
+    notes,
+    remind_at,
+    category,
+    category_details,
+    priority,
+    repeat_frequency,
+    series_id,
+    occurrence_number
+  )
+  values (
+    current_row.title,
+    current_row.notes,
+    next_due_at,
+    current_row.category,
+    current_row.category_details,
+    current_row.priority,
+    current_row.repeat_frequency,
+    current_row.series_id,
+    current_row.occurrence_number + 1
+  )
+  on conflict (series_id, occurrence_number) do nothing
+  returning * into next_row;
+
+  if not found then
+    select reminder.*
+    into next_row
+    from public.reminders as reminder
+    where reminder.series_id = current_row.series_id
+      and reminder.occurrence_number = current_row.occurrence_number + 1;
+  end if;
+
+  return to_jsonb(next_row);
+end;
+$$;
+
+revoke all on function public.ensure_next_reminder(uuid)
+  from public, anon, authenticated;
+grant execute on function public.ensure_next_reminder(uuid)
+  to service_role;
+
 create or replace function public.complete_reminder(
   p_id uuid,
   p_is_done boolean
@@ -120,8 +203,7 @@ set search_path = ''
 as $$
 declare
   current_row public.reminders%rowtype;
-  next_row public.reminders%rowtype;
-  next_due_at timestamptz;
+  next_row jsonb;
 begin
   select reminder.*
   into current_row
@@ -139,50 +221,12 @@ begin
   returning reminder.* into current_row;
 
   if p_is_done and current_row.repeat_frequency <> 'never' then
-    next_due_at := case current_row.repeat_frequency
-      when 'daily' then current_row.remind_at + interval '1 day'
-      when 'weekly' then current_row.remind_at + interval '1 week'
-      when 'monthly' then current_row.remind_at + interval '1 month'
-    end;
-
-    insert into public.reminders (
-      title,
-      notes,
-      remind_at,
-      category,
-      category_details,
-      priority,
-      repeat_frequency,
-      series_id,
-      occurrence_number
-    )
-    values (
-      current_row.title,
-      current_row.notes,
-      next_due_at,
-      current_row.category,
-      current_row.category_details,
-      current_row.priority,
-      current_row.repeat_frequency,
-      current_row.series_id,
-      current_row.occurrence_number + 1
-    )
-    on conflict (series_id, occurrence_number) do nothing
-    returning * into next_row;
-
-    if not found then
-      select reminder.*
-      into next_row
-      from public.reminders as reminder
-      where reminder.series_id = current_row.series_id
-        and reminder.occurrence_number = current_row.occurrence_number + 1;
-    end if;
+    next_row := public.ensure_next_reminder(p_id);
   end if;
 
   return jsonb_build_object(
     'reminder', to_jsonb(current_row),
-    'nextReminder',
-      case when next_row.id is null then null else to_jsonb(next_row) end
+    'nextReminder', next_row
   );
 end;
 $$;

@@ -25,6 +25,7 @@ type DashboardSidebarProps = {
 const navigation = [
   { label: "Overview", section: "dashboard", icon: Grid2X2 },
   { label: "My tasks", section: "tasks", icon: CheckSquare },
+  { label: "Daily tasks", section: "daily", icon: CalendarDays },
   { label: "Up next", section: "up-next", icon: CalendarDays },
   {
     label: "Insights",

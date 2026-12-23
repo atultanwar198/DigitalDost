@@ -24,8 +24,8 @@ A private, single-user reminder app built with Next.js, React, Tailwind CSS, sha
 
 The login uses a signed, HTTP-only session cookie. Reminder API routes require that session, and all database access stays on the server. The Supabase service-role key bypasses Row Level Security, so never expose it in client-side code or commit `.env.local`.
 
-Tasks include a category, category-specific details, priority, notes, and an optional repeat schedule. Completing a task keeps it in the Completed section; only an explicit delete action removes it. Completing a repeating task also creates its next occurrence in the same series. When Telegram is connected and the scheduler is configured, due reminders are sent as Telegram messages without deleting the task.
-Dashboard sections have direct routes: `/dashboard`, `/tasks`, `/up-next`, `/insights`, `/telegram`, and `/info`. The root route (`/`) opens the overview.
+Tasks include a category, category-specific details, priority, notes, and an optional repeat schedule. The Daily tasks section keeps recurring daily occurrences together. Completing a task keeps it in the Completed section; only an explicit delete action removes it. With the Supabase scheduler configured, repeating tasks continue even when an occurrence is missed, and missed intervals are skipped rather than sent as a backlog. When Telegram is connected and the scheduler is configured, due reminders are sent as Telegram messages without deleting the task.
+Dashboard sections have direct routes: `/dashboard`, `/tasks`, `/daily`, `/up-next`, `/insights`, `/telegram`, and `/info`. The root route (`/`) opens the overview.
 
 The **Important Info** page stores notes, important dates, and non-sensitive reference IDs in Supabase. Do not store passwords, OTPs, financial details, or government ID numbers there.
 

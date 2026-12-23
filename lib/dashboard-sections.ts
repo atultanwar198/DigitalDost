@@ -1,6 +1,7 @@
 export const dashboardSections = [
   "dashboard",
   "tasks",
+  "daily",
   "up-next",
   "insights",
   "telegram",
