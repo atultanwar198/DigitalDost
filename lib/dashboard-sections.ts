@@ -4,6 +4,7 @@ export const dashboardSections = [
   "daily",
   "up-next",
   "insights",
+  "weather",
   "telegram",
   "info",
 ] as const;

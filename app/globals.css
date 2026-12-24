@@ -1,10 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --canvas: #f4f3ee;
+  --canvas: #f7f5ef;
   --ink: #111216;
   --lime: #d9ff32;
-  --line: #e1dfd7;
+  --line: #e8e5dc;
+  --card: #fffefa;
+  --muted: #77776f;
   --font-mono: "Courier New", Courier, monospace;
 }
 

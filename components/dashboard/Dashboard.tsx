@@ -13,6 +13,7 @@ import ReminderList, { type ReminderFilter } from "./ReminderList";
 import Topbar from "./Topbar";
 import TelegramSettings from "./TelegramSettings";
 import ImportantInfo from "./ImportantInfo";
+import Weather from "./Weather";
 import styles from "./Dashboard.module.css";
 
 type DashboardProps = {
@@ -56,6 +57,11 @@ const sectionCopy: Record<
     title: "Your progress",
     description: "A quick view of your tasks and progress.",
   },
+  weather: {
+    eyebrow: "YOUR SPACE / WEATHER",
+    title: "Weather",
+    description: "Check the weather for your day.",
+  },
   telegram: {
     eyebrow: "YOUR WORKSPACE / INTEGRATIONS",
     title: "Telegram reminders",
@@ -74,6 +80,7 @@ const defaultFilters: Record<DashboardSection, ReminderFilter> = {
   daily: "daily",
   "up-next": "upcoming",
   insights: "today",
+  weather: "today",
   telegram: "today",
   info: "all",
 };
@@ -250,6 +257,7 @@ export default function Dashboard({
           )}
           {section === "telegram" && <TelegramSettings />}
           {section === "info" && <ImportantInfo />}
+          {section === "weather" && <Weather />}
         </main>
       </div>
       {dialogOpen && (

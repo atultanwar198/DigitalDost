@@ -1,8 +1,9 @@
 .card {
   overflow: hidden;
-  border: 2px solid var(--ink);
-  background: #a77bff;
-  box-shadow: 5px 5px 0 var(--ink);
+  border: 1px solid #ded2f5;
+  border-radius: 18px;
+  background: #f3edff;
+  box-shadow: 0 8px 24px #6f55a212;
   color: var(--ink);
 }
 
@@ -28,8 +29,10 @@
   width: 26px;
   height: 26px;
   place-items: center;
-  background: var(--ink);
-  color: #fff;
+  border: 1px solid #d7caef;
+  border-radius: 9px;
+  background: #fff;
+  color: #7050b0;
 }
 
 .body {
@@ -90,7 +93,7 @@
   min-height: 42px;
   align-items: center;
   gap: 8px;
-  border-top: 1px solid #21193355;
+  border-top: 1px solid #21193318;
   padding: 0 18px;
   font-size: 11px;
 }

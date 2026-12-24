@@ -2,10 +2,11 @@
   display: grid;
   gap: 18px;
   margin-top: 22px;
-  border: 1px solid #deded6;
+  border: 1px solid #e7e3d8;
+  border-radius: 18px;
   background: #fff;
   padding: 20px;
-  box-shadow: 4px 4px 0 #e8e8df;
+  box-shadow: 0 8px 24px #38362a08;
 }
 
 .compactWrap {

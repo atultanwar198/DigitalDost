@@ -5,29 +5,23 @@ import styles from "./DashboardIntro.module.css";
 
 export default function DashboardIntro() {
   const [quote, setQuote] = useState<{ quote: string } | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  const getQuote = async () => {
-    try {
-      setLoading(true);
-
-      const response = await fetch("https://dummyjson.com/quotes/random");
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch quote");
-      }
-
-      const data = await response.json();
-      setQuote(data);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getQuote();
+    const loadQuote = async () => {
+      try {
+        const response = await fetch("https://dummyjson.com/quotes/random");
+        if (!response.ok) throw new Error("Failed to fetch quote");
+        const data = await response.json();
+        setQuote(data);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    void loadQuote();
   }, []);
 
   return (
@@ -55,7 +49,7 @@ export default function DashboardIntro() {
             {loading ? (
               <p>Loading quote.....</p>
             ) : quote ? (
-              <p>"{quote.quote}"</p>
+              <p>&ldquo;{quote.quote}&rdquo;</p>
             ) : (
               <p>No quote available.</p>
             )}

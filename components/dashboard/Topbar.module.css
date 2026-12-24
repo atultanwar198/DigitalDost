@@ -1,27 +1,30 @@
 .topbar {
   display: flex;
-  height: 98px;
+  height: 86px;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding: 0 4.1vw;
+  padding: 0 4.6vw;
   border-bottom: 1px solid var(--line);
-  background: #fffefa;
+  background: rgba(255, 254, 250, 0.92);
 }
 
 .search {
   display: flex;
   width: min(430px, 55%);
-  height: 48px;
+  height: 46px;
   align-items: center;
   gap: 12px;
-  border: 1px solid #dcdad2;
+  border: 1px solid #e1ded4;
+  border-radius: 12px;
+  background: #fff;
   padding: 0 14px;
   color: #8d8d89;
 }
 
 .search:focus-within {
-  border-color: #9ba77a;
+  border-color: #b5bf8a;
+  box-shadow: 0 4px 14px #77776f0d;
 }
 
 .search input {
@@ -59,7 +62,9 @@
   width: 48px;
   height: 48px;
   place-items: center;
-  border: 1px solid #dcdad2;
+  border: 1px solid #e1ded4;
+  border-radius: 12px;
+  background: #fff;
   color: var(--ink);
 }
 
@@ -78,10 +83,11 @@
   min-height: 48px;
   align-items: center;
   gap: 9px;
-  border: 2px solid var(--ink);
+  border: 1px solid #c7e82e;
+  border-radius: 11px;
   background: var(--lime);
-  padding: 0 19px;
-  box-shadow: 4px 4px 0 var(--ink);
+  padding: 0 18px;
+  box-shadow: 0 5px 14px #b8cf431f;
   color: var(--ink);
   font-family: var(--font-mono);
   font-size: 12px;
@@ -94,8 +100,8 @@
 }
 
 .addButton:hover {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 var(--ink);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px #b8cf4333;
 }
 
 @media (max-width: 760px) {

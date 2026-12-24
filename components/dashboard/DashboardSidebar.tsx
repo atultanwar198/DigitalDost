@@ -8,8 +8,8 @@ import {
   ChevronRight,
   Grid2X2,
   LogOut,
-  Plus,
   Settings,
+  Cloud,
   StickyNote,
 } from "lucide-react";
 import type { DashboardSection } from "@/lib/dashboard-sections";
@@ -32,6 +32,7 @@ const navigation = [
     section: "insights",
     icon: ChartNoAxesColumnIncreasing,
   },
+  { label: "Weather", section: "weather", icon: Cloud },
   { label: "Telegram", section: "telegram", icon: Settings },
   { label: "Important info", section: "info", icon: StickyNote },
 ];
@@ -56,15 +57,6 @@ export default function DashboardSidebar({
             <small>PERSONAL SPACE</small>
           </span>
         </Link>
-        <button
-          aria-label="Add a task"
-          className={styles.quickAdd}
-          onClick={onAddTask}
-          type="button"
-        >
-          <Plus aria-hidden="true" size={17} />
-          <span>Add task</span>
-        </button>
       </div>
 
       <div aria-label={`${pendingCount} open tasks`} className={styles.status}>
@@ -84,11 +76,7 @@ export default function DashboardSidebar({
               href={`/${targetSection}`}
               key={label}
             >
-              <Icon
-                aria-hidden="true"
-                className={styles.navIcon}
-                size={19}
-              />
+              <Icon aria-hidden="true" className={styles.navIcon} size={19} />
               <span className={styles.navLabel}>{label}</span>
               {label === "My tasks" && pendingCount > 0 && (
                 <span className={styles.count}>{pendingCount}</span>

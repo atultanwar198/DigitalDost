@@ -1,7 +1,9 @@
 .card {
-  border: 1px solid #dedcd4;
+  border: 1px solid #e7e3d8;
+  border-radius: 18px;
   background: #fffefa;
   padding: 24px;
+  box-shadow: 0 8px 24px #38362a08;
 }
 
 .eyebrow {
@@ -52,7 +54,7 @@
   height: 12px;
   overflow: hidden;
   border-radius: 999px;
-  background: #e9e7e0;
+  background: #eeeae0;
 }
 
 .progress {
@@ -74,7 +76,8 @@
   grid-template-columns: 8px 1fr auto;
   align-items: center;
   gap: 7px;
-  border: 1px solid #e6e4dd;
+  border: 1px solid #ebe7dc;
+  border-radius: 10px;
   padding: 10px;
   color: #77766f;
   font-size: 11px;
