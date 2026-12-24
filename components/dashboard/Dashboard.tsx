@@ -16,6 +16,7 @@ import ImportantInfo from "./ImportantInfo";
 import Weather from "./Weather";
 import styles from "./Dashboard.module.css";
 
+
 type DashboardProps = {
   section: DashboardSection;
   reminders: Reminder[];
@@ -58,7 +59,7 @@ const sectionCopy: Record<
     description: "A quick view of your tasks and progress.",
   },
   weather: {
-    eyebrow: "YOUR SPACE / WEATHER",
+    eyebrow: "Today weather ",
     title: "Weather",
     description: "Check the weather for your day.",
   },
@@ -143,13 +144,14 @@ export default function Dashboard({
     />
   );
   const nextCard = <NextReminderCard reminders={sectionReminders} />;
-  const pageHeader = section !== "dashboard" && section !== "info" && (
-    <header className={styles.pageHeader}>
-      <p>{sectionCopy[section].eyebrow}</p>
-      <h1>{sectionCopy[section].title}</h1>
-      <span>{sectionCopy[section].description}</span>
-    </header>
-  );
+  const pageHeader =
+    section !== "dashboard" && section !== "info" && section !== "weather" && (
+      <header className={styles.pageHeader}>
+        <p>{sectionCopy[section].eyebrow}</p>
+        <h1>{sectionCopy[section].title}</h1>
+        <span>{sectionCopy[section].description}</span>
+      </header>
+    );
   const errorMessage = error && (
     <div className={styles.error} role="alert">
       <span>{error}</span>

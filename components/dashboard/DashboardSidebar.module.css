@@ -11,6 +11,7 @@
     radial-gradient(ellipse at 10% 10%, #26272e 0, transparent 35%),
     var(--ink);
   color: #f5f4ee;
+  scrollbar-width: none;
 }
 
 .header {
