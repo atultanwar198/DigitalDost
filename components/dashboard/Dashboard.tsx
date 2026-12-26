@@ -13,6 +13,7 @@ import ReminderList, { type ReminderFilter } from "./ReminderList";
 import Topbar from "./Topbar";
 import TelegramSettings from "./TelegramSettings";
 import ImportantInfo from "./ImportantInfo";
+import Sleep from "./Sleep";
 import Weather from "./Weather";
 import styles from "./Dashboard.module.css";
 
@@ -58,6 +59,11 @@ const sectionCopy: Record<
     title: "Your progress",
     description: "A quick view of your tasks and progress.",
   },
+  sleep: {
+    eyebrow: "YOUR WELLBEING / SLEEP",
+    title: "Sleep tracker",
+    description: "Keep track of your sleep cycle and nightly routine.",
+  },
   weather: {
     eyebrow: "Today weather ",
     title: "Weather",
@@ -81,6 +87,7 @@ const defaultFilters: Record<DashboardSection, ReminderFilter> = {
   daily: "daily",
   "up-next": "upcoming",
   insights: "today",
+  sleep: "today",
   weather: "today",
   telegram: "today",
   info: "all",
@@ -145,7 +152,10 @@ export default function Dashboard({
   );
   const nextCard = <NextReminderCard reminders={sectionReminders} />;
   const pageHeader =
-    section !== "dashboard" && section !== "info" && section !== "weather" && (
+    section !== "dashboard" &&
+    section !== "info" &&
+    section !== "sleep" &&
+    section !== "weather" && (
       <header className={styles.pageHeader}>
         <p>{sectionCopy[section].eyebrow}</p>
         <h1>{sectionCopy[section].title}</h1>
@@ -182,7 +192,8 @@ export default function Dashboard({
           showSearch={
             section !== "insights" &&
             section !== "telegram" &&
-            section !== "info"
+            section !== "info" &&
+            section !== "sleep"
           }
         />
         <main className={styles.content}>
@@ -258,6 +269,7 @@ export default function Dashboard({
             </div>
           )}
           {section === "telegram" && <TelegramSettings />}
+          {section === "sleep" && <Sleep />}
           {section === "info" && <ImportantInfo />}
           {section === "weather" && <Weather />}
         </main>

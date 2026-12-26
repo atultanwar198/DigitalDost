@@ -10,6 +10,7 @@ import {
   LogOut,
   Settings,
   Cloud,
+  Moon,
   StickyNote,
 } from "lucide-react";
 import type { DashboardSection } from "@/lib/dashboard-sections";
@@ -33,6 +34,7 @@ const navigation = [
     icon: ChartNoAxesColumnIncreasing,
   },
   { label: "Weather", section: "weather", icon: Cloud },
+  { label: "Sleep", section: "sleep", icon: Moon },
   { label: "Telegram", section: "telegram", icon: Settings },
   { label: "Important info", section: "info", icon: StickyNote },
 ];

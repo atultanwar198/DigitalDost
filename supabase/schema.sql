@@ -373,3 +373,42 @@ create table if not exists public.important_info (
 alter table public.important_info enable row level security;
 revoke all on table public.important_info from public, anon, authenticated;
 grant select, insert, update, delete on table public.important_info to service_role;
+
+create table if not exists public.sleep_records (
+  id uuid primary key default gen_random_uuid(),
+  record_date date not null
+    constraint sleep_records_record_date_unique unique,
+  sleep_start time without time zone not null,
+  wake_time time without time zone not null,
+  extra_sleep_minutes integer not null default 0
+    constraint sleep_records_extra_sleep_minutes_check
+    check (extra_sleep_minutes between 0 and 1440),
+  sleep_quality smallint not null default 3
+    constraint sleep_records_quality_check
+    check (sleep_quality between 1 and 5),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint sleep_records_times_differ
+    check (sleep_start <> wake_time)
+);
+
+alter table public.sleep_records
+  add column if not exists extra_sleep_minutes integer not null default 0;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'sleep_records_extra_sleep_minutes_check'
+      and conrelid = 'public.sleep_records'::regclass
+  ) then
+    alter table public.sleep_records
+      add constraint sleep_records_extra_sleep_minutes_check
+      check (extra_sleep_minutes between 0 and 1440);
+  end if;
+end
+$$;
+
+alter table public.sleep_records enable row level security;
+revoke all on table public.sleep_records from public, anon, authenticated;
+grant select, insert, update, delete on table public.sleep_records to service_role;

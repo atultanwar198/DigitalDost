@@ -12,7 +12,6 @@
 .content {
   width: min(100%, 1640px);
   margin: 0 auto;
-  padding: 42px 4.6vw 64px;
 }
 
 .pageHeader {
@@ -183,20 +182,13 @@
     border-left: 0;
   }
 
-  .content {
-    padding: 34px 22px 48px;
-  }
-
   .columns {
     margin-top: 30px;
   }
 }
 
 @media (max-width: 540px) {
-  .content {
-    padding: 28px 16px 40px;
-  }
-
+ 
   .summary {
     grid-template-columns: minmax(0, 1fr);
   }
