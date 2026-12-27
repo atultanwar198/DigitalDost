@@ -12,6 +12,7 @@
 .content {
   width: min(100%, 1640px);
   margin: 0 auto;
+ 
 }
 
 .pageHeader {
@@ -45,6 +46,7 @@
 
 .columns {
   display: grid;
+  padding: 12px;
   grid-template-columns: minmax(0, 1fr) 414px;
   align-items: start;
   gap: 38px;

@@ -1,0 +1,403 @@
+.weather-card {
+  --card-gradient: linear-gradient(132deg, #a2b7c4 0%, #8ea4b5 54%, #768ca2 100%);
+  --card-shadow: 0 16px 34px -10px rgba(72, 92, 112, 0.34);
+  --card-radius: 20px;
+
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  min-height: 184px;
+  /* Extra breathing room above/right/below lets pop-out artwork overflow cleanly */
+  margin: 14px 0;
+  overflow: visible;
+  isolation: isolate;
+  font-family: inherit;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.weather-card.compact {
+  max-width: 360px;
+  min-height: 144px;
+  --card-radius: 18px;
+}
+
+.card-hit-area {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: inherit;
+  padding: 24px 28px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  overflow: visible;
+}
+
+.interactive .card-hit-area {
+  cursor: pointer;
+}
+
+.interactive:hover {
+  transform: translateY(-3px);
+}
+
+.interactive:focus-within .card-surface {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 3px;
+}
+
+/* Rounded clipped gradient container */
+.card-surface {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--card-radius);
+  background: var(--card-gradient);
+  box-shadow: var(--card-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+  z-index: 0;
+  transition: box-shadow 0.28s ease;
+}
+
+.interactive:hover .card-surface {
+  box-shadow: 0 22px 42px -12px rgba(24, 34, 48, 0.36),
+    var(--card-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+/* Subtle ambient atmospheric overlays */
+.ambient-sun {
+  position: absolute;
+  right: -12%;
+  top: -45%;
+  width: 72%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 248, 200, 0.34) 0%,
+    rgba(255, 224, 130, 0.14) 44%,
+    transparent 72%
+  );
+  pointer-events: none;
+}
+
+.ambient-rain {
+  position: absolute;
+  inset: -20% -10%;
+  background-image: repeating-linear-gradient(
+    112deg,
+    transparent 0 28px,
+    rgba(255, 255, 255, 0.14) 28px 29.5px,
+    transparent 29.5px 54px
+  );
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.25) 0%, #000 65%);
+  pointer-events: none;
+}
+
+.ambient-drizzle {
+  position: absolute;
+  inset: -20% -10%;
+  background-image: repeating-linear-gradient(
+    114deg,
+    transparent 0 38px,
+    rgba(255, 255, 255, 0.1) 38px 39px,
+    transparent 39px 76px
+  );
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0%, #000 70%);
+  pointer-events: none;
+}
+
+.ambient-snow {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.48) 1.4px, transparent 1.6px),
+    radial-gradient(rgba(255, 255, 255, 0.3) 2px, transparent 2.2px);
+  background-size: 46px 46px, 74px 74px;
+  background-position: 10px 8px, 32px 26px;
+  pointer-events: none;
+}
+
+.ambient-fog {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+      ellipse 85% 58% at 72% 88%,
+      rgba(255, 255, 255, 0.36) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 60% 44% at 32% 10%,
+      rgba(255, 255, 255, 0.14) 0%,
+      transparent 70%
+    );
+  pointer-events: none;
+}
+
+.ambient-storm {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+      circle at 76% 42%,
+      rgba(255, 214, 102, 0.22) 0%,
+      transparent 52%
+    ),
+    repeating-linear-gradient(
+      112deg,
+      transparent 0 34px,
+      rgba(210, 228, 255, 0.11) 34px 35.5px,
+      transparent 35.5px 68px
+    );
+  pointer-events: none;
+}
+
+/* Typography column */
+.card-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 58%;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(18, 30, 46, 0.22);
+}
+
+.text-strong {
+  text-shadow: 0 2px 14px rgba(32, 28, 18, 0.28);
+}
+
+.card-temp {
+  display: flex;
+  align-items: flex-start;
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  margin-bottom: 10px;
+}
+
+.temp-value {
+  font-size: clamp(3rem, 7vw, 4.15rem);
+  font-weight: 700;
+}
+
+.temp-unit {
+  font-size: clamp(1.35rem, 2.8vw, 1.85rem);
+  font-weight: 700;
+  margin-top: 0.22em;
+  margin-left: 0.04em;
+  opacity: 0.96;
+}
+
+.compact .temp-value {
+  font-size: 2.65rem;
+}
+
+.compact .temp-unit {
+  font-size: 1.25rem;
+}
+
+.card-condition {
+  font-size: clamp(1.15rem, 2.4vw, 1.48rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  margin-bottom: 5px;
+}
+
+.compact .card-condition {
+  font-size: 1.05rem;
+}
+
+.card-meta {
+  font-size: clamp(0.84rem, 1.6vw, 0.96rem);
+  font-weight: 500;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compact .card-meta {
+  font-size: 0.78rem;
+}
+
+/* Pop-out artwork container */
+.card-art-wrap {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: none;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.interactive:hover .card-art-wrap {
+  transform: translateY(-2px) scale(1.03);
+}
+
+.art-cutout .card-art {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(18, 28, 42, 0.2));
+}
+
+.art-scene .card-art {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: right center;
+}
+
+/* Subtle refresh action button */
+.refresh-button {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 999px;
+  background: rgba(16, 26, 40, 0.2);
+  color: #ffffff;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.weather-card:hover .refresh-button,
+.weather-card:focus-within .refresh-button,
+.refresh-button:disabled {
+  opacity: 1;
+}
+
+.refresh-button:hover:not(:disabled) {
+  background: rgba(16, 26, 40, 0.36);
+  transform: scale(1.05);
+}
+
+.refresh-button:disabled {
+  cursor: wait;
+}
+
+.spinning {
+  animation: weather-spin 0.85s linear infinite;
+}
+
+@keyframes weather-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Loading skeleton */
+.skeleton-temp,
+.skeleton-title,
+.skeleton-meta {
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.22) 25%,
+    rgba(255, 255, 255, 0.38) 50%,
+    rgba(255, 255, 255, 0.22) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.35s ease-in-out infinite;
+}
+
+.skeleton-temp {
+  width: 112px;
+  height: 52px;
+  margin-bottom: 14px;
+}
+
+.skeleton-title {
+  width: 138px;
+  height: 22px;
+  margin-bottom: 8px;
+}
+
+.skeleton-meta {
+  width: 168px;
+  height: 15px;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Error state */
+.card-error-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.card-error-text {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 480px) {
+  .weather-card {
+    min-height: 160px;
+  }
+
+  .card-hit-area {
+    padding: 20px 22px;
+  }
+
+  .card-content {
+    max-width: 62%;
+  }
+
+  .card-meta {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-card,
+  .card-surface,
+  .card-art-wrap,
+  .refresh-button {
+    transition: none;
+  }
+
+  .spinning,
+  .skeleton-temp,
+  .skeleton-title,
+  .skeleton-meta {
+    animation: none;
+  }
+}

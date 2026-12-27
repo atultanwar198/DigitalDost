@@ -2,16 +2,14 @@
 
 import Link from "next/link";
 import {
-  CalendarDays,
-  ChartNoAxesColumnIncreasing,
   CheckSquare,
   ChevronRight,
   Grid2X2,
   LogOut,
   Settings,
-  Cloud,
   Moon,
   StickyNote,
+  LibraryBig,
 } from "lucide-react";
 import type { DashboardSection } from "@/lib/dashboard-sections";
 import styles from "./DashboardSidebar.module.css";
@@ -26,14 +24,7 @@ type DashboardSidebarProps = {
 const navigation = [
   { label: "Overview", section: "dashboard", icon: Grid2X2 },
   { label: "My tasks", section: "tasks", icon: CheckSquare },
-  { label: "Daily tasks", section: "daily", icon: CalendarDays },
-  { label: "Up next", section: "up-next", icon: CalendarDays },
-  {
-    label: "Insights",
-    section: "insights",
-    icon: ChartNoAxesColumnIncreasing,
-  },
-  { label: "Weather", section: "weather", icon: Cloud },
+  { label: "Shelves", section: "shelves", icon: LibraryBig },
   { label: "Sleep", section: "sleep", icon: Moon },
   { label: "Telegram", section: "telegram", icon: Settings },
   { label: "Important info", section: "info", icon: StickyNote },

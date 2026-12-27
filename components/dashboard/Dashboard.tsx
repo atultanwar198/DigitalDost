@@ -14,9 +14,9 @@ import Topbar from "./Topbar";
 import TelegramSettings from "./TelegramSettings";
 import ImportantInfo from "./ImportantInfo";
 import Sleep from "./Sleep";
-import Weather from "./Weather";
+import WeatherCard from "@/app/weather/WeatherCard";
+import ShelvesPage from "@/app/shelves/Shelves";
 import styles from "./Dashboard.module.css";
-
 
 type DashboardProps = {
   section: DashboardSection;
@@ -44,30 +44,15 @@ const sectionCopy: Record<
     title: "My tasks",
     description: "Keep everything you need to do in one clear place.",
   },
-  daily: {
-    eyebrow: "YOUR WORKSPACE / DAILY",
-    title: "Daily tasks",
-    description: "Keep recurring daily tasks visible and track each occurrence.",
-  },
-  "up-next": {
-    eyebrow: "YOUR WORKSPACE / UP NEXT",
-    title: "Coming up",
-    description: "See what is scheduled next and prepare at your pace.",
-  },
-  insights: {
-    eyebrow: "YOUR WORKSPACE / INSIGHTS",
-    title: "Your progress",
-    description: "A quick view of your tasks and progress.",
+  shelves: {
+    eyebrow: "YOUR COLLECTIONS",
+    title: "My shelves",
+    description: "Books, anime, movies, and places in one personal collection.",
   },
   sleep: {
     eyebrow: "YOUR WELLBEING / SLEEP",
     title: "Sleep tracker",
     description: "Keep track of your sleep cycle and nightly routine.",
-  },
-  weather: {
-    eyebrow: "Today weather ",
-    title: "Weather",
-    description: "Check the weather for your day.",
   },
   telegram: {
     eyebrow: "YOUR WORKSPACE / INTEGRATIONS",
@@ -84,11 +69,8 @@ const sectionCopy: Record<
 const defaultFilters: Record<DashboardSection, ReminderFilter> = {
   dashboard: "today",
   tasks: "all",
-  daily: "daily",
-  "up-next": "upcoming",
-  insights: "today",
+  shelves: "today",
   sleep: "today",
-  weather: "today",
   telegram: "today",
   info: "all",
 };
@@ -113,12 +95,7 @@ export default function Dashboard({
     () => [...reminders].sort((a, b) => a.remind_at.localeCompare(b.remind_at)),
     [reminders],
   );
-  const sectionReminders =
-    section === "daily"
-      ? sortedReminders.filter(
-          (reminder) => reminder.repeat_frequency === "daily",
-        )
-      : sortedReminders;
+  const sectionReminders = sortedReminders;
   const pendingReminders = sectionReminders.filter(
     (reminder) => !reminder.is_done,
   );
@@ -137,10 +114,10 @@ export default function Dashboard({
       }}
       onToggle={onToggleReminder}
       reminders={sectionReminders}
-      heading={section === "daily" ? "DAILY TASKS" : "MY TASKS"}
+      heading="MY TASKS"
       now={now}
       search={search}
-      showDate={section === "daily"}
+      showDate={false}
     />
   );
   const progressCard = (
@@ -151,11 +128,10 @@ export default function Dashboard({
     />
   );
   const nextCard = <NextReminderCard reminders={sectionReminders} />;
-  const pageHeader =
-    section !== "dashboard" &&
+  const pageHeader = section !== "dashboard" &&
     section !== "info" &&
     section !== "sleep" &&
-    section !== "weather" && (
+    section !== "shelves" && (
       <header className={styles.pageHeader}>
         <p>{sectionCopy[section].eyebrow}</p>
         <h1>{sectionCopy[section].title}</h1>
@@ -190,7 +166,6 @@ export default function Dashboard({
           onSearch={setSearch}
           search={search}
           showSearch={
-            section !== "insights" &&
             section !== "telegram" &&
             section !== "info" &&
             section !== "sleep"
@@ -201,10 +176,13 @@ export default function Dashboard({
           {errorMessage}
           {section === "dashboard" && (
             <>
-              <TelegramSettings compact />
               <div className={styles.columns}>
                 {reminderList}
                 <aside className={styles.summary} aria-label="Daily overview">
+                  <div className=" flex gap-3 items-end justify-end px-3 ">
+                    <WeatherCard compact />
+                    <TelegramSettings compact />
+                  </div>
                   {progressCard}
                   {nextCard}
                 </aside>
@@ -220,63 +198,15 @@ export default function Dashboard({
               </aside>
             </div>
           )}
-          {section === "daily" && (
-            <div className={styles.columns}>
-              {reminderList}
-              <aside className={styles.summary} aria-label="Daily task overview">
-                {progressCard}
-                {nextCard}
-              </aside>
-            </div>
-          )}
-          {section === "up-next" && (
-            <div className={styles.columns}>
-              {reminderList}
-              <aside
-                className={styles.summary}
-                aria-label="Upcoming task overview"
-              >
-                {nextCard}
-                {progressCard}
-              </aside>
-            </div>
-          )}
-          {section === "insights" && (
-            <div className={styles.insights}>
-              {progressCard}
-              <section
-                aria-labelledby="insights-snapshot-heading"
-                className={styles.snapshot}
-              >
-                <p className={styles.snapshotEyebrow}>LIVE SNAPSHOT</p>
-                <h2 id="insights-snapshot-heading">Task health</h2>
-                <div className={styles.snapshotGrid}>
-                  <div>
-                    <span>Open tasks</span>
-                    <strong>{pendingReminders.length}</strong>
-                  </div>
-                  <div>
-                    <span>Completed</span>
-                    <strong>{completedCount}</strong>
-                  </div>
-                </div>
-                <p className={styles.snapshotNote}>
-                  Mark tasks complete in DigitalDost to keep these numbers up
-                  to date.
-                </p>
-              </section>
-              {nextCard}
-            </div>
-          )}
           {section === "telegram" && <TelegramSettings />}
           {section === "sleep" && <Sleep />}
+          {section === "shelves" && <ShelvesPage />}
           {section === "info" && <ImportantInfo />}
-          {section === "weather" && <Weather />}
         </main>
       </div>
       {dialogOpen && (
         <ReminderDialog
-          defaultRepeatFrequency={section === "daily" ? "daily" : "never"}
+          defaultRepeatFrequency="never"
           isSaving={isCreating}
           onClose={() => setDialogOpen(false)}
           onCreate={onCreateReminder}
