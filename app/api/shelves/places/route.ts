@@ -31,15 +31,15 @@ export async function POST(request: Request) {
     const body = await request.json();
     const name = String(body.name ?? "").trim();
     const country = String(body.country ?? "").trim();
-    const image_url = String(body.image_url ?? "").trim();
+    const image_url = "";
     const status = body.status === "visited" ? "visited" : "bucket_list";
     const timezone = String(body.timezone ?? "Asia/Kolkata").trim();
     const visited_at = body.visited_at ? String(body.visited_at).slice(0, 10) : null;
     const notes = String(body.notes ?? "").trim();
 
-    if (!name || !image_url) {
+    if (!name) {
       return NextResponse.json(
-        { error: "Place name and image URL are required." },
+        { error: "Place name is required." },
         { status: 400 },
       );
     }

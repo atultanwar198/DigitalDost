@@ -15,7 +15,6 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     if (body.name !== undefined) update.name = String(body.name).trim();
     if (body.country !== undefined) update.country = String(body.country).trim();
-    if (body.image_url !== undefined) update.image_url = String(body.image_url).trim();
     if (body.status !== undefined) {
       update.status = body.status === "visited" ? "visited" : "bucket_list";
     }

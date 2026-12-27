@@ -127,9 +127,9 @@ create table if not exists public.shelf_places (
   country text not null default ''
     constraint shelf_places_country_check
     check (char_length(country) <= 100),
-  image_url text not null
+  image_url text not null default ''
     constraint shelf_places_image_url_check
-    check (char_length(image_url) between 1 and 1000),
+    check (char_length(image_url) <= 1000),
   status text not null default 'visited'
     constraint shelf_places_status_check
     check (status in ('visited', 'bucket_list')),
@@ -144,6 +144,20 @@ create table if not exists public.shelf_places (
   updated_at timestamptz not null default now()
 );
 
+-- The photo is optional; place cards prioritize name, country, status, and notes.
+alter table public.shelf_places
+  alter column image_url set default '';
+update public.shelf_places
+set image_url = ''
+where image_url is null;
+alter table public.shelf_places
+  alter column image_url set not null;
+alter table public.shelf_places
+  drop constraint if exists shelf_places_image_url_check;
+alter table public.shelf_places
+  add constraint shelf_places_image_url_check
+  check (char_length(image_url) <= 1000);
+
 drop trigger if exists trg_shelf_places_updated_at on public.shelf_places;
 create trigger trg_shelf_places_updated_at
   before update on public.shelf_places
@@ -152,20 +166,3 @@ create trigger trg_shelf_places_updated_at
 alter table public.shelf_places enable row level security;
 revoke all on table public.shelf_places from public, anon, authenticated;
 grant select, insert, update, delete on table public.shelf_places to service_role;
-
--- -----------------------------------------------------------------------------
--- Optional starter places matching the hanging Polaroid shelf
--- (Run only if you want initial sample cards inside Supabase.)
--- -----------------------------------------------------------------------------
-insert into public.shelf_places (name, country, image_url, status, timezone, notes)
-select * from (values
-  ('Kyoto', 'Japan', '/images/shelves/place-kyoto.jpg', 'bucket_list', 'Asia/Tokyo', 'Walk through the vermilion torii gates of Fushimi Inari Taisha at dawn.'),
-  ('Lake Como', 'Italy', '/images/shelves/place-lake-como.jpg', 'bucket_list', 'Europe/Rome', 'Lakeside cypress gardens and castle views from Vezio overlooking Bellagio.'),
-  ('Edinburgh', 'Scotland', '/images/shelves/place-edinburgh.jpg', 'bucket_list', 'Europe/London', 'Historic hilltop castle rising above Princes Street Gardens.'),
-  ('Paris', 'France', '/images/shelves/place-paris.jpg', 'bucket_list', 'Europe/Paris', 'Golden hour picnic by Champ de Mars facing the Eiffel Tower.'),
-  ('Shirakawa-go', 'Japan', '/images/shelves/place-shirakawa.jpg', 'bucket_list', 'Asia/Tokyo', 'Traditional gassho-zukuri thatched farmhouses nestled in Gifu mountains.'),
-  ('Amalfi Coast', 'Italy', '/images/shelves/place-amalfi.jpg', 'bucket_list', 'Europe/Rome', 'Pastel cliffside homes in Positano above the sparkling Tyrrhenian Sea.'),
-  ('Santorini', 'Greece', '/images/shelves/place-santorini.jpg', 'bucket_list', 'Europe/Athens', 'Iconic cobalt domes perched over the Aegean caldera.'),
-  ('Pangong Tso', 'Ladakh, India', '/images/shelves/place-ladakh.jpg', 'visited', 'Asia/Kolkata', 'High-altitude shimmering blue lake framed by Himalayan ridges.')
-) as seed(name, country, image_url, status, timezone, notes)
-where not exists (select 1 from public.shelf_places);

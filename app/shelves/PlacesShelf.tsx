@@ -77,13 +77,8 @@ export default function PlacesShelf({
                   aria-label={`Open ${place.name} postcard`}
                 >
                   <span className={styles["clothespin"]} aria-hidden="true" />
-                  <div className={styles["polaroid-photo-wrap"]}>
-                    <img
-                      src={place.image_url}
-                      alt={place.name}
-                      className={styles["polaroid-img"]}
-                      loading="lazy"
-                    />
+                  <div className={styles["place-text-card"]}>
+                    <span className={styles["place-card-pin"]} aria-hidden="true">PIN</span>
                     {place.status === "visited" && (
                       <span className={styles["visited-pin"]} aria-hidden="true">
                         ✓

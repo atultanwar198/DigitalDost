@@ -359,7 +359,7 @@ export default function ShelvesPage() {
         <div>
           <h1 className={styles["page-title"]}>My Shelves</h1>
           <p className={styles["page-subtitle"]}>
-            Books, anime &amp; manga, movies, and wanderlust memories in one warm wooden cabinet.
+            Books, anime &amp; manga, movies, and places in a Japanese pixel room.
           </p>
         </div>
 

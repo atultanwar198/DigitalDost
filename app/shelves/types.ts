@@ -53,7 +53,7 @@ export type ShelfPlace = {
   id: string;
   name: string;
   country: string;
-  image_url: string;
+  image_url?: string;
   status: PlaceStatus;
   timezone: string;
   visited_at: string | null;
@@ -179,7 +179,6 @@ export const DEFAULT_PLACES: ShelfPlace[] = [
     id: "seed-kyoto",
     name: "Kyoto",
     country: "Japan",
-    image_url: `${SHELVES_IMAGE_BASE}/place-kyoto.jpg`,
     status: "bucket_list",
     timezone: "Asia/Tokyo",
     visited_at: null,
@@ -189,7 +188,6 @@ export const DEFAULT_PLACES: ShelfPlace[] = [
     id: "seed-lake-como",
     name: "Lake Como",
     country: "Italy",
-    image_url: `${SHELVES_IMAGE_BASE}/place-lake-como.jpg`,
     status: "bucket_list",
     timezone: "Europe/Rome",
     visited_at: null,
@@ -199,7 +197,6 @@ export const DEFAULT_PLACES: ShelfPlace[] = [
     id: "seed-edinburgh",
     name: "Edinburgh",
     country: "Scotland",
-    image_url: `${SHELVES_IMAGE_BASE}/place-edinburgh.jpg`,
     status: "bucket_list",
     timezone: "Europe/London",
     visited_at: null,
@@ -209,7 +206,6 @@ export const DEFAULT_PLACES: ShelfPlace[] = [
     id: "seed-paris",
     name: "Paris",
     country: "France",
-    image_url: `${SHELVES_IMAGE_BASE}/place-paris.jpg`,
     status: "bucket_list",
     timezone: "Europe/Paris",
     visited_at: null,
@@ -219,7 +215,6 @@ export const DEFAULT_PLACES: ShelfPlace[] = [
     id: "seed-shirakawa",
     name: "Shirakawa-go",
     country: "Japan",
-    image_url: `${SHELVES_IMAGE_BASE}/place-shirakawa.jpg`,
     status: "bucket_list",
     timezone: "Asia/Tokyo",
     visited_at: null,
@@ -229,7 +224,6 @@ export const DEFAULT_PLACES: ShelfPlace[] = [
     id: "seed-amalfi",
     name: "Amalfi Coast",
     country: "Italy",
-    image_url: `${SHELVES_IMAGE_BASE}/place-amalfi.jpg`,
     status: "bucket_list",
     timezone: "Europe/Rome",
     visited_at: null,
@@ -239,7 +233,6 @@ export const DEFAULT_PLACES: ShelfPlace[] = [
     id: "seed-santorini",
     name: "Santorini",
     country: "Greece",
-    image_url: `${SHELVES_IMAGE_BASE}/place-santorini.jpg`,
     status: "bucket_list",
     timezone: "Europe/Athens",
     visited_at: null,
@@ -249,7 +242,6 @@ export const DEFAULT_PLACES: ShelfPlace[] = [
     id: "seed-ladakh",
     name: "Pangong Tso",
     country: "Ladakh, India",
-    image_url: `${SHELVES_IMAGE_BASE}/place-ladakh.jpg`,
     status: "visited",
     timezone: "Asia/Kolkata",
     visited_at: "2025-07-14",

@@ -1,4 +1,7 @@
 .shelves-page {
+  --shelves-display: "Yu Gothic UI", "Yu Gothic", "Meiryo", "Trebuchet MS", sans-serif;
+  --shelves-serif: "Yu Mincho", "Hiragino Mincho ProN", "MS PMincho", Georgia, serif;
+  --shelves-mono: "Courier New", Courier, monospace;
   --pixel-bg: #171a35;
   --pixel-panel: #252d5c;
   --pixel-panel-2: #30386d;
@@ -20,7 +23,7 @@
     linear-gradient(315deg, rgba(255, 209, 102, 0.025) 25%, transparent 25%);
   background-size: 16px 16px, 16px 16px, 32px 32px, 32px 32px;
   background-position: 0 0, 0 0, 0 0, 16px 16px;
-  font-family: "Courier New", Courier, monospace;
+  font-family: var(--shelves-mono);
   image-rendering: pixelated;
 }
 
@@ -43,10 +46,11 @@
 .page-title {
   margin: 0;
   color: #fff8e8;
-  font-family: "Courier New", Courier, monospace;
+  font-family: var(--shelves-display);
   font-size: clamp(1.8rem, 4vw, 3rem);
   line-height: 1;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.02em;
+  font-style: normal;
   text-transform: uppercase;
   text-shadow:
     3px 0 0 #e89ab6,
@@ -56,10 +60,10 @@
 .page-subtitle {
   margin: 10px 0 0;
   color: #cbd2ec;
-  font-family: "Courier New", Courier, monospace;
-  font-size: 0.78rem;
+  font-family: var(--shelves-serif);
+  font-size: 0.84rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
 }
 
 .topbar-controls {
@@ -74,7 +78,7 @@
   min-height: 38px;
   border: 3px solid var(--pixel-border);
   border-radius: 0;
-  font-family: "Courier New", Courier, monospace;
+  font-family: var(--shelves-mono);
   font-size: 0.72rem;
   font-weight: 900;
   text-transform: uppercase;
@@ -216,10 +220,10 @@
   background: #fff4dc;
   padding: 6px 10px;
   color: #161c29;
-  font-family: "Courier New", Courier, monospace;
+  font-family: var(--shelves-display);
   font-size: clamp(0.58rem, 1.25vw, 0.72rem);
   font-weight: 900;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   box-shadow: 4px 4px 0 var(--pixel-border);
   white-space: nowrap;
@@ -239,7 +243,7 @@
   background: #b8d3c1;
   padding: 5px 9px;
   color: #0e1a21;
-  font-family: "Courier New", Courier, monospace;
+  font-family: var(--shelves-mono);
   font-size: 0.68rem;
   font-weight: 900;
   text-transform: uppercase;
@@ -290,7 +294,7 @@
   background: #28315f;
   padding: 3px 8px;
   color: #c7d7ec;
-  font-family: "Courier New", Courier, monospace;
+  font-family: var(--shelves-mono);
   font-size: 0.62rem;
   font-weight: 900;
   text-transform: uppercase;
@@ -396,7 +400,7 @@
   justify-content: space-between;
   padding: 8px 3px;
   color: var(--pixel-cream);
-  font-family: "Courier New", Courier, monospace;
+  font-family: var(--shelves-serif);
 }
 
 .book-spine:hover,
@@ -423,7 +427,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: "Courier New", Courier, monospace;
+  font-family: var(--shelves-serif);
   font-size: 0.64rem;
   font-weight: 900;
   letter-spacing: 0.02em;
@@ -441,7 +445,7 @@
   background: #1a2333;
   padding: 12px 14px;
   color: #bde7ff;
-  font-family: "Courier New", Courier, monospace;
+  font-family: var(--shelves-mono);
   font-size: 0.72rem;
   font-weight: 900;
   text-transform: uppercase;
@@ -533,7 +537,7 @@
   border-top-width: 5px;
   padding: 0 2px 5px;
   color: #161c29;
-  font-family: "Courier New", Courier, monospace;
+  font-family: var(--shelves-serif);
 }
 
 .manga-top-bar,
@@ -566,7 +570,7 @@
   justify-content: space-between;
   padding: 0 2px 5px;
   color: var(--pixel-cream);
-  font-family: "Courier New", Courier, monospace;
+  font-family: var(--shelves-serif);
 }
 
 .right-frames-zone {
@@ -697,22 +701,30 @@
   box-shadow: 2px 2px 0 #090d16;
 }
 
-.polaroid-photo-wrap {
+.place-text-card {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
+  min-height: 96px;
+  display: grid;
+  place-items: center;
   border: 3px solid var(--pixel-border);
-  background: #45aaf2;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.14) 50%, transparent 50%) 0 0 / 8px 8px,
+    var(--pixel-blue);
 }
 
-.polaroid-img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-  image-rendering: pixelated;
-  filter: contrast(1.08) saturate(0.82);
+.place-card-pin {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 3px solid var(--pixel-border);
+  background: var(--pixel-pink);
+  color: var(--pixel-border);
+  font-family: var(--shelves-mono);
+  font-size: 0.58rem;
+  font-weight: 900;
+  box-shadow: 4px 4px 0 var(--pixel-border);
 }
 
 .visited-pin {
@@ -726,7 +738,7 @@
   border: 3px solid var(--pixel-border);
   background: var(--pixel-green);
   color: #0b1c16;
-  font-family: "Courier New", Courier, monospace;
+  font-family: var(--shelves-mono);
   font-size: 0.65rem;
   font-weight: 900;
 }
@@ -738,7 +750,7 @@
   gap: 2px;
   margin-top: 6px;
   text-align: center;
-  font-family: "Courier New", Courier, monospace;
+  font-family: var(--shelves-serif);
 }
 
 .polaroid-caption strong {
@@ -800,7 +812,7 @@
   background: #151c29;
   padding: 9px 14px;
   color: #7f90aa;
-  font-family: "Courier New", Courier, monospace;
+  font-family: var(--shelves-mono);
   font-size: 0.72rem;
   font-weight: 900;
   letter-spacing: 0.04em;
@@ -848,7 +860,7 @@
 .movie-card-modal,
 .place-modal-wrap,
 .form-modal {
-  font-family: "Courier New", Courier, monospace;
+  font-family: var(--shelves-mono);
 }
 
 .opened-book-shell {
@@ -919,6 +931,7 @@
   color: #171c27;
   font-size: 1.55rem;
   line-height: 1.15;
+  font-family: var(--shelves-display);
   text-transform: uppercase;
 }
 
@@ -954,7 +967,7 @@
   margin: 0;
   flex: 1;
   color: #30394a;
-  font-family: "Courier New", Courier, monospace;
+  font-family: var(--shelves-serif);
   font-size: 0.82rem;
   line-height: 1.55;
   white-space: pre-wrap;
@@ -1009,6 +1022,7 @@
   margin: 14px 0;
   font-size: 1.45rem;
   line-height: 1.12;
+  font-family: var(--shelves-display);
   text-transform: uppercase;
   text-shadow: 3px 3px 0 var(--pixel-border);
 }
@@ -1112,21 +1126,50 @@
   padding: 12px;
 }
 
-.flip-photo-box {
+.place-detail-cover {
   position: relative;
   flex: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
   overflow: hidden;
   border: 4px solid var(--pixel-border);
-  background: var(--pixel-blue);
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.12) 50%, transparent 50%) 0 0 / 12px 12px,
+    var(--pixel-blue);
+  text-align: center;
 }
 
-.flip-photo-box img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-  image-rendering: pixelated;
-  filter: contrast(1.08) saturate(0.82);
+.place-detail-monogram {
+  display: grid;
+  width: 118px;
+  height: 118px;
+  place-items: center;
+  border: 5px solid var(--pixel-border);
+  background: var(--pixel-pink);
+  color: var(--pixel-border);
+  font-family: var(--shelves-display);
+  font-size: 2rem;
+  font-weight: 900;
+  box-shadow: 8px 8px 0 var(--pixel-border);
+}
+
+.place-detail-cover h3 {
+  margin: 10px 0 0;
+  color: var(--pixel-border);
+  font-family: var(--shelves-display);
+  font-size: 1.35rem;
+  text-transform: uppercase;
+}
+
+.place-detail-cover p {
+  margin: 0;
+  color: #30386d;
+  font-family: var(--shelves-serif);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
 }
 
 .place-badge {
@@ -1146,7 +1189,7 @@
   min-height: 64px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 8px;
   padding: 10px 4px 2px;
 }
@@ -1155,6 +1198,7 @@
   margin: 0;
   color: #171c27;
   font-size: 1.25rem;
+  font-family: var(--shelves-display);
   text-transform: uppercase;
 }
 
@@ -1199,6 +1243,7 @@
 .postcard-header h3 {
   margin: 6px 0 0;
   font-size: 1.35rem;
+  font-family: var(--shelves-serif);
   text-transform: uppercase;
 }
 
@@ -1296,6 +1341,7 @@
 .form-modal h3 {
   margin: 0 0 4px;
   font-size: 1.3rem;
+  font-family: var(--shelves-display);
   text-transform: uppercase;
   text-shadow: 2px 2px 0 #ef476f;
 }
@@ -1325,7 +1371,7 @@
   background: #fffef5;
   padding: 8px 9px;
   color: #171c27;
-  font-family: "Courier New", Courier, monospace;
+  font-family: var(--shelves-mono);
   font-size: 0.78rem;
   font-weight: 700;
   box-shadow: 3px 3px 0 #090d16;
@@ -1378,7 +1424,7 @@
   border: 3px solid var(--pixel-border);
   border-radius: 0;
   padding: 7px 10px;
-  font-family: "Courier New", Courier, monospace;
+  font-family: var(--shelves-mono);
   font-size: 0.68rem;
   font-weight: 900;
   text-transform: uppercase;

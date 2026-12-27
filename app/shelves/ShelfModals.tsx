@@ -6,7 +6,6 @@ import {
   Calendar,
   Edit3,
   Film,
-  MapPin,
   RotateCw,
   Trash2,
   X,
@@ -268,21 +267,17 @@ export function PlaceFlipCardModal({
           <div className={`${styles["flip-card"]} ${flipped ? styles["is-flipped"] : ""}`}>
             {/* FRONT SIDE */}
             <div className={styles["flip-front"]}>
-              <div className={styles["flip-photo-box"]}>
-                <img src={place.image_url} alt={place.name} />
+              <div className={styles["place-detail-cover"]}>
                 <span className={styles["place-badge"]}>
                   {PLACE_STATUS_LABELS[place.status]}
                 </span>
+                <div className={styles["place-detail-monogram"]} aria-hidden="true">
+                  {place.country ? place.country.slice(0, 2).toUpperCase() : "PIN"}
+                </div>
+                <h3>{place.name}</h3>
+                {place.country && <p>{place.country}</p>}
               </div>
               <div className={styles["flip-front-caption"]}>
-                <div>
-                  <h3>{place.name}</h3>
-                  {place.country && (
-                    <p>
-                      <MapPin size={13} /> {place.country}
-                    </p>
-                  )}
-                </div>
                 <span className={styles["flip-hint"]}>
                   <RotateCw size={13} /> Flip for saved info
                 </span>
@@ -337,7 +332,7 @@ export function PlaceFlipCardModal({
             className={styles["action-btn"]}
             onClick={() => setFlipped((f) => !f)}
           >
-            <RotateCw size={14} /> {flipped ? "Show Photo" : "Show Saved Details"}
+          <RotateCw size={14} /> {flipped ? "Show Place" : "Show Saved Details"}
           </button>
           <button type="button" className={styles["action-btn"]} onClick={onEdit}>
             <Edit3 size={14} /> Edit
@@ -770,7 +765,6 @@ export function PlaceFormModal({
 }) {
   const [name, setName] = useState(initial?.name ?? "");
   const [country, setCountry] = useState(initial?.country ?? "");
-  const [imageUrl, setImageUrl] = useState(initial?.image_url ?? "");
   const [status, setStatus] = useState<PlaceStatus>(initial?.status ?? "bucket_list");
   const [timezone, setTimezone] = useState(initial?.timezone ?? "Asia/Kolkata");
   const [visitedAt, setVisitedAt] = useState(initial?.visited_at ?? "");
@@ -779,13 +773,13 @@ export function PlaceFormModal({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim() || !imageUrl.trim()) return;
+    if (!name.trim()) return;
     setSaving(true);
     try {
       await onSave({
         name: name.trim(),
         country: country.trim(),
-        image_url: imageUrl.trim(),
+        image_url: "",
         status,
         timezone,
         visited_at: visitedAt || null,
@@ -825,17 +819,6 @@ export function PlaceFormModal({
             />
           </label>
         </div>
-
-        <label className={styles["form-field"]}>
-          <span>Image URL *</span>
-          <input
-            type="url"
-            required
-            placeholder="https://... or /images/shelves/place-kyoto.jpg"
-            value={imageUrl}
-            onChange={(e) => setImageUrl(e.target.value)}
-          />
-        </label>
 
         <div className={styles["form-row-2"]}>
           <label className={styles["form-field"]}>
@@ -883,7 +866,7 @@ export function PlaceFormModal({
             Cancel
           </button>
           <button type="submit" className={styles["primary-btn"]} disabled={saving}>
-            {saving ? "Saving..." : initial ? "Save Changes" : "Hang Photo"}
+            {saving ? "Saving..." : initial ? "Save Changes" : "Pin Place"}
           </button>
         </div>
       </form>
