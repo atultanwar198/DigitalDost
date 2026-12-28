@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BookOpen,
   Calendar,
@@ -14,7 +14,6 @@ import {
   ANIME_STATUS_COLORS,
   ANIME_STATUS_LABELS,
   BOOK_SPINE_PALETTE,
-  COMMON_TIMEZONES,
   MANGA_ACCENT_PALETTE,
   MOVIE_SPINE_PALETTE,
   MOVIE_STATUS_COLORS,
@@ -268,12 +267,22 @@ export function PlaceFlipCardModal({
             {/* FRONT SIDE */}
             <div className={styles["flip-front"]}>
               <div className={styles["place-detail-cover"]}>
+                {place.image_url && (
+                  <span
+                    className={styles["place-detail-photo"]}
+                    role="img"
+                    aria-label={`Photo of ${place.name}`}
+                    style={{ backgroundImage: `url("${place.image_url}")` }}
+                  />
+                )}
                 <span className={styles["place-badge"]}>
                   {PLACE_STATUS_LABELS[place.status]}
                 </span>
-                <div className={styles["place-detail-monogram"]} aria-hidden="true">
-                  {place.country ? place.country.slice(0, 2).toUpperCase() : "PIN"}
-                </div>
+                {!place.image_url && (
+                  <div className={styles["place-detail-monogram"]} aria-hidden="true">
+                    {place.country ? place.country.slice(0, 2).toUpperCase() : "PIN"}
+                  </div>
+                )}
                 <h3>{place.name}</h3>
                 {place.country && <p>{place.country}</p>}
               </div>
@@ -761,30 +770,62 @@ export function PlaceFormModal({
 }: {
   initial?: ShelfPlace | null;
   onClose: () => void;
-  onSave: (payload: Omit<ShelfPlace, "id">) => Promise<void>;
+  onSave: (payload: Omit<ShelfPlace, "id">, imageFile: File | null) => Promise<void>;
 }) {
   const [name, setName] = useState(initial?.name ?? "");
   const [country, setCountry] = useState(initial?.country ?? "");
   const [status, setStatus] = useState<PlaceStatus>(initial?.status ?? "bucket_list");
-  const [timezone, setTimezone] = useState(initial?.timezone ?? "Asia/Kolkata");
   const [visitedAt, setVisitedAt] = useState(initial?.visited_at ?? "");
   const [notes, setNotes] = useState(initial?.notes ?? "");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState(initial?.image_url ?? "");
+  const [imageError, setImageError] = useState("");
+  const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
+  const previewUrlRef = useRef<string | null>(null);
+
+  useEffect(() => () => {
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+  }, []);
+
+  function handleImageChange(file: File | null) {
+    setImageError("");
+    if (!file) return;
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+    if (!allowedTypes.includes(file.type)) {
+      setImageError("Choose a JPG, PNG, WebP, or GIF image.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setImageError("Choose an image smaller than 5 MB.");
+      return;
+    }
+
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    const previewUrl = URL.createObjectURL(file);
+    previewUrlRef.current = previewUrl;
+    setImageFile(file);
+    setImagePreview(previewUrl);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
     setSaving(true);
+    setSaveError("");
     try {
       await onSave({
         name: name.trim(),
         country: country.trim(),
-        image_url: "",
+        image_url: initial?.image_url ?? "",
         status,
-        timezone,
+        timezone: initial?.timezone ?? "Asia/Kolkata",
         visited_at: visitedAt || null,
         notes: notes.trim(),
-      });
+      }, imageFile);
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : "Could not save place.");
     } finally {
       setSaving(false);
     }
@@ -820,25 +861,32 @@ export function PlaceFormModal({
           </label>
         </div>
 
-        <div className={styles["form-row-2"]}>
-          <label className={styles["form-field"]}>
-            <span>Status</span>
-            <select value={status} onChange={(e) => setStatus(e.target.value as PlaceStatus)}>
-              <option value="bucket_list">Bucket List</option>
-              <option value="visited">Visited</option>
-            </select>
-          </label>
-          <label className={styles["form-field"]}>
-            <span>Timezone (for card back clock)</span>
-            <select value={timezone} onChange={(e) => setTimezone(e.target.value)}>
-              {COMMON_TIMEZONES.map((tz) => (
-                <option key={tz.value} value={tz.value}>
-                  {tz.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <label className={styles["form-field"]}>
+          <span>Status</span>
+          <select value={status} onChange={(e) => setStatus(e.target.value as PlaceStatus)}>
+            <option value="bucket_list">Bucket List</option>
+            <option value="visited">Visited</option>
+          </select>
+        </label>
+
+        <label className={`${styles["form-field"]} ${styles["place-photo-field"]}`}>
+          <span>Place Photo</span>
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            onChange={(e) => handleImageChange(e.target.files?.[0] ?? null)}
+          />
+          <small>Choose an image from your device (JPG, PNG, WebP, or GIF; up to 5 MB).</small>
+          {imagePreview && (
+            <span
+              className={styles["place-photo-preview"]}
+              role="img"
+              aria-label={`Photo preview for ${name || "place"}`}
+              style={{ backgroundImage: `url("${imagePreview}")` }}
+            />
+          )}
+          {imageError && <span className={styles["form-error"]}>{imageError}</span>}
+        </label>
 
         {status === "visited" && (
           <label className={styles["form-field"]}>
@@ -860,6 +908,8 @@ export function PlaceFormModal({
             onChange={(e) => setNotes(e.target.value)}
           />
         </label>
+
+        {saveError && <p className={styles["form-error"]} role="alert">{saveError}</p>}
 
         <div className={styles["form-footer"]}>
           <button type="button" className={styles["action-btn"]} onClick={onClose}>

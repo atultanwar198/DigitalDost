@@ -83,7 +83,7 @@ export type WeatherInfo = {
   image: WeatherImageKey;
 };
 
-export const WEATHER_IMAGE_BASE_PATH = "/images/weather";
+export const WEATHER_IMAGE_BASE_PATH = "/images/Weather";
 
 export const ALL_WEATHER_IMAGE_KEYS: WeatherImageKey[] = [
   "sunny",

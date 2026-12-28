@@ -2,12 +2,10 @@
 
 import { Plus } from "lucide-react";
 import {
-  MOVIE_SHOWCASE_POSTERS,
   MOVIE_STATUS_COLORS,
   MOVIE_STATUS_LABELS,
   type ShelfMovie,
 } from "./types";
-import { FilmProjectorProp } from "./ShelfProps";
 import styles from "./Shelves.module.css";
 
 export type MoviesShelfProps = {
@@ -21,8 +19,6 @@ export default function MoviesShelf({
   onAddMovie,
   onSelectMovie,
 }: MoviesShelfProps) {
-  const rightFrames = MOVIE_SHOWCASE_POSTERS.filter((p) => p.slot === "right");
-
   const watchedCount = items.filter((i) => i.status === "watched").length;
 
   return (
@@ -44,12 +40,7 @@ export default function MoviesShelf({
       </div>
 
       <div className={`${styles["shelf-stage"]} ${styles["media-shelf-stage"]} ${styles["movie-media-shelf-stage"]}`}>
-        {/* Left zone: Vintage film projector + dynamic movie Blu-ray/DVD spines */}
         <div className={styles["media-left-zone"]}>
-          <div className={styles["props-cluster"]}>
-            <FilmProjectorProp />
-          </div>
-
           <div className={styles["manga-row"]}>
             {items.length === 0 ? (
               <button
@@ -89,18 +80,6 @@ export default function MoviesShelf({
               ))
             )}
           </div>
-        </div>
-
-        {/* Right zone: 2 framed movie easels */}
-        <div className={styles["right-frames-zone"]}>
-          {rightFrames.map((frame) => (
-            <figure key={frame.id} className={styles["easel-frame"]} title={frame.title}>
-              <div className={styles["easel-inner"]}>
-                <img src={frame.src} alt={frame.title} loading="lazy" />
-              </div>
-              <div className={styles["easel-legs"]} aria-hidden="true" />
-            </figure>
-          ))}
         </div>
 
         <div className={styles["shelf-counter"]}>

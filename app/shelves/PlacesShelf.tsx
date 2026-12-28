@@ -64,6 +64,11 @@ export default function PlacesShelf({
             aria-label="Scrollable hanging place photos"
           >
             <div className={styles["twine-line"]} aria-hidden="true" />
+            {places.length === 0 && (
+              <p className={styles["empty-place-note"]}>
+                Your destinations will hang here when you add them.
+              </p>
+            )}
             {places.map((place, index) => {
               const tilt = POLAROID_TILTS[index % POLAROID_TILTS.length];
               return (
@@ -78,10 +83,21 @@ export default function PlacesShelf({
                 >
                   <span className={styles["clothespin"]} aria-hidden="true" />
                   <div className={styles["place-text-card"]}>
-                    <span className={styles["place-card-pin"]} aria-hidden="true">PIN</span>
+                    {place.image_url ? (
+                      <span
+                        className={styles["place-photo"]}
+                        role="img"
+                        aria-label={`Photo of ${place.name}`}
+                        style={{ backgroundImage: `url("${place.image_url}")` }}
+                      />
+                    ) : (
+                      <span className={styles["place-card-pin"]} aria-hidden="true">
+                        {place.name.charAt(0).toUpperCase()}
+                      </span>
+                    )}
                     {place.status === "visited" && (
                       <span className={styles["visited-pin"]} aria-hidden="true">
-                        ✓
+                        VISITED
                       </span>
                     )}
                   </div>

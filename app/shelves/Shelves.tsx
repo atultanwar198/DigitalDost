@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Lightbulb, Sparkles } from "lucide-react";
+import { useEffect, useState, type CSSProperties } from "react";
+import { ArrowLeft, ChevronDown, Plus } from "lucide-react";
+import Image from "next/image";
 
 import BooksShelf from "./BooksShelf";
 import AnimeShelf from "./AnimeShelf";
 import MoviesShelf from "./MoviesShelf";
 import PlacesShelf from "./PlacesShelf";
-import { StringLights } from "./ShelfProps";
 import {
   AnimeFormModal,
   BookCardModal,
@@ -20,7 +20,6 @@ import {
 } from "./ShelfModals";
 import {
   BOOK_SPINE_PALETTE,
-  DEFAULT_PLACES,
   MANGA_ACCENT_PALETTE,
   MOVIE_SPINE_PALETTE,
   pickFromPalette,
@@ -39,6 +38,64 @@ const STORAGE_KEYS = {
   movies: "shelves_movies_v1",
   places: "shelves_places_v1",
 };
+
+type CargoContainerId = "books" | "anime" | "movies" | "places" | "upcoming";
+
+const CARGO_CONTAINERS = [
+  {
+    id: "books",
+    label: "Books",
+    description: "Books & Literature",
+    code: "VOL. 01 · ISO-20",
+    color: "#a34f3b",
+    polygon: "152,347 229,341 514,352 514,475 229,495 152,487",
+    center: { x: 372, y: 416 },
+  },
+  {
+    id: "anime",
+    label: "Anime",
+    description: "Anime & Manga",
+    code: "EP. ARCHIVE · AREA-02",
+    color: "#dfb03d",
+    polygon: "214,213 288,196 515,227 514,347 287,341 214,343",
+    center: { x: 401, y: 278 },
+  },
+  {
+    id: "movies",
+    label: "Movies",
+    description: "Movies & Cinema",
+    code: "REEL BAY · ISO-40HC",
+    color: "#2f4968",
+    polygon: "515,227 750,196 826,211 825,342 750,342 515,349",
+    center: { x: 632, y: 278 },
+  },
+  {
+    id: "places",
+    label: "Places",
+    description: "Places & Wanderlust",
+    code: "LOG. DECK · AREA-04",
+    color: "#5d7055",
+    polygon: "424,99 636,42 719,69 722,199 638,187 424,218",
+    center: { x: 531, y: 136 },
+  },
+  {
+    id: "upcoming",
+    label: "Upcoming",
+    description: "Your next deployment",
+    code: "ETA · NEXT DEPLOY",
+    color: "#cf652b",
+    polygon: "514,352 802,341 878,348 877,484 802,495 514,475",
+    center: { x: 658, y: 416 },
+  },
+] as const satisfies readonly {
+  id: CargoContainerId;
+  label: string;
+  description: string;
+  code: string;
+  color: string;
+  polygon: string;
+  center: { x: number; y: number };
+}[];
 
 function readLocal<T>(key: string, fallback: T): T {
   try {
@@ -65,11 +122,11 @@ export default function ShelvesPage() {
   const [books, setBooks] = useState<ShelfBook[]>([]);
   const [anime, setAnime] = useState<ShelfAnime[]>([]);
   const [movies, setMovies] = useState<ShelfMovie[]>([]);
-  const [places, setPlaces] = useState<ShelfPlace[]>(DEFAULT_PLACES);
+  const [places, setPlaces] = useState<ShelfPlace[]>([]);
 
-  const [lampOn, setLampOn] = useState(true);
-  const [lightsOn, setLightsOn] = useState(true);
   const [storageMode, setStorageMode] = useState<"supabase" | "local">("supabase");
+  const [activeContainer, setActiveContainer] = useState<CargoContainerId | null>(null);
+  const [hoveredContainer, setHoveredContainer] = useState<CargoContainerId | null>(null);
 
   // Active opened card modals
   const [selectedBook, setSelectedBook] = useState<ShelfBook | null>(null);
@@ -123,7 +180,7 @@ export default function ShelvesPage() {
           setBooks(bJson.items ?? []);
           setAnime(aJson.items ?? []);
           setMovies(mJson.items ?? []);
-          setPlaces((pJson.items ?? []).length > 0 ? pJson.items : DEFAULT_PLACES);
+          setPlaces(pJson.items ?? []);
           setStorageMode("supabase");
         }
       } catch {
@@ -131,7 +188,7 @@ export default function ShelvesPage() {
           setBooks(readLocal<ShelfBook[]>(STORAGE_KEYS.books, []));
           setAnime(readLocal<ShelfAnime[]>(STORAGE_KEYS.anime, []));
           setMovies(readLocal<ShelfMovie[]>(STORAGE_KEYS.movies, []));
-          setPlaces(readLocal<ShelfPlace[]>(STORAGE_KEYS.places, DEFAULT_PLACES));
+          setPlaces(readLocal<ShelfPlace[]>(STORAGE_KEYS.places, []));
           setStorageMode("local");
         }
       }
@@ -305,30 +362,41 @@ export default function ShelvesPage() {
   }
 
   /* -------------------- Places CRUD -------------------- */
-  async function savePlace(payload: Omit<ShelfPlace, "id">) {
+  async function savePlace(payload: Omit<ShelfPlace, "id">, imageFile: File | null) {
     const editing = placeForm.editing;
 
     if (storageMode === "supabase") {
       try {
+        const formData = new FormData();
+        Object.entries(payload).forEach(([key, value]) => {
+          formData.append(key, value ?? "");
+        });
+        if (imageFile) formData.append("image", imageFile);
+
         const res = await fetch(
           editing ? `${API_BASE}/places/${editing.id}` : `${API_BASE}/places`,
           {
             method: editing ? "PATCH" : "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
+            body: formData,
           },
         );
-        if (!res.ok) throw new Error("Supabase request failed");
-        const { item } = await res.json();
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || "Could not save place.");
+        const { item } = result;
         setPlaces((prev) =>
           editing ? prev.map((p) => (p.id === editing.id ? item : p)) : [...prev, item],
         );
         setSelectedPlace(editing ? item : null);
         setPlaceForm({ open: false, editing: null });
         return;
-      } catch {
+      } catch (error) {
+        if (imageFile) throw error;
         setStorageMode("local");
       }
+    }
+
+    if (imageFile) {
+      throw new Error("Place photos need a connection to Supabase Storage to be saved.");
     }
 
     const saved: ShelfPlace = editing
@@ -353,92 +421,230 @@ export default function ShelvesPage() {
     setSelectedPlace(null);
   }
 
+  useEffect(() => {
+    if (!activeContainer) return;
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setActiveContainer(null);
+    }
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [activeContainer]);
+
+  const upcomingItems = [
+    ...anime
+      .filter((item) => item.status === "plan_to_watch")
+      .map((item) => ({ kind: "anime" as const, item, title: item.title })),
+    ...movies
+      .filter((item) => item.status === "watchlist")
+      .map((item) => ({ kind: "movie" as const, item, title: item.title })),
+    ...places
+      .filter((item) => item.status === "bucket_list")
+      .map((item) => ({ kind: "place" as const, item, title: item.name })),
+  ];
+
+  const containerCounts: Record<CargoContainerId, number> = {
+    books: books.length,
+    anime: anime.length,
+    movies: movies.length,
+    places: places.length,
+    upcoming: upcomingItems.length,
+  };
+  const activeContainerInfo = CARGO_CONTAINERS.find(
+    (container) => container.id === activeContainer,
+  );
+  const hoveredContainerInfo = CARGO_CONTAINERS.find(
+    (container) => container.id === hoveredContainer,
+  );
+
   return (
-    <main className={styles["shelves-page"]}>
-      <div className={styles["shelves-topbar"]}>
-        <div>
-          <h1 className={styles["page-title"]}>My Shelves</h1>
-          <p className={styles["page-subtitle"]}>
-            Books, anime &amp; manga, movies, and places in a Japanese pixel room.
-          </p>
-        </div>
+    <main className={styles["cargo-page"]}>
+      <section className={styles["cargo-yard"]} aria-label="Your collection containers">
+        <p className={styles["cargo-hint"]}>
+          Select a container to step inside and browse your collection
+        </p>
 
-        <div className={styles["topbar-controls"]}>
-          <button
-            type="button"
-            className={styles["lights-toggle"]}
-            onClick={() => setLightsOn((v) => !v)}
-            aria-pressed={lightsOn}
+        <div
+          className={`${styles["cargo-camera"]} ${
+            hoveredContainer ? styles["cargo-camera-hover"] : ""
+          }`}
+          onPointerLeave={() => setHoveredContainer(null)}
+        >
+          <Image
+            className={styles["cargo-photo"]}
+            src="/images/cargo-shelves/containers.webp"
+            alt="Five stacked shipping containers for books, anime, movies, places, and upcoming plans"
+            width={1026}
+            height={500}
+            preload
+            draggable={false}
+          />
+          <svg
+            className={styles["cargo-hit-map"]}
+            viewBox="0 0 1026 500"
+            role="group"
+            aria-label="Choose a collection container"
           >
-            <Lightbulb size={15} />
-            <span>{lightsOn ? "Lights On" : "Lights Off"}</span>
-          </button>
-
-          <span className={styles["storage-pill"]} title="Data storage status">
-            <Sparkles size={13} />
-            {storageMode === "supabase" ? "Supabase Synced" : "Local Preview Mode"}
-          </span>
-        </div>
-      </div>
-
-      {/* Wooden 5-Section Bookshelf Cabinet */}
-      <div className={styles["bookcase-outer"]}>
-        <div className={styles["bookcase-frame"]}>
-          <div className={styles["bookcase-cornice"]}>
-            <StringLights on={lightsOn} />
-          </div>
-
-          <div className={styles["bookcase-interior"]}>
-            {/* Section 1: Books & Literature */}
-            <BooksShelf
-              books={books}
-              lampOn={lampOn}
-              onToggleLamp={() => setLampOn((on) => !on)}
-              onAddBook={() => setBookForm({ open: true, editing: null })}
-              onSelectBook={(book) => setSelectedBook(book)}
-            />
-
-            {/* Section 2: Anime & Manga */}
-            <AnimeShelf
-              items={anime}
-              onAddAnime={() => setAnimeForm({ open: true, editing: null })}
-              onSelectAnime={(item) => setSelectedAnime(item)}
-            />
-
-            {/* Section 3: Movies & Cinema */}
-            <MoviesShelf
-              items={movies}
-              onAddMovie={() => setMovieForm({ open: true, editing: null })}
-              onSelectMovie={(item) => setSelectedMovie(item)}
-            />
-
-            {/* Section 4: Places & Wanderlust */}
-            <PlacesShelf
-              places={places}
-              onAddPlace={() => setPlaceForm({ open: true, editing: null })}
-              onSelectPlace={(place) => setSelectedPlace(place)}
-            />
-
-            {/* Section 5: Reserved empty shelf for future treasures */}
-            <section
-              className={`${styles["shelf-tier"]} ${styles["empty-fifth-shelf"]}`}
-              aria-labelledby="future-shelf-heading"
+            {CARGO_CONTAINERS.map((container) => (
+              <polygon
+                key={container.id}
+                className={`${styles["cargo-hit"]} ${
+                  hoveredContainer === container.id ? styles["cargo-hit-active"] : ""
+                }`}
+                points={container.polygon}
+                tabIndex={0}
+                role="button"
+                aria-label={`Open ${container.description}, ${containerCounts[container.id]} items`}
+                onPointerEnter={() => setHoveredContainer(container.id)}
+                onFocus={() => setHoveredContainer(container.id)}
+                onBlur={() => setHoveredContainer(null)}
+                onClick={() => setActiveContainer(container.id)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setActiveContainer(container.id);
+                  }
+                }}
+              />
+            ))}
+          </svg>
+          {hoveredContainerInfo && (
+            <div
+              className={styles["cargo-hover-tag"]}
+              style={{
+                left: `${(hoveredContainerInfo.center.x / 1026) * 100}%`,
+                top: `${(hoveredContainerInfo.center.y / 500) * 100}%`,
+                "--cargo-accent": hoveredContainerInfo.color,
+              } as CSSProperties}
+              aria-hidden="true"
             >
-              <div className={styles["shelf-header-row"]}>
-                <h2 id="future-shelf-heading" className={styles["shelf-plaque"]}>
-                  <span aria-hidden="true">📦</span> OTHER TREASURES &amp; WISHLIST <span aria-hidden="true">🎁</span>
-                </h2>
-              </div>
-              <div className={`${styles["shelf-stage"]} ${styles["empty-stage"]}`}>
-                <span className={styles["empty-note"]}>Reserved for future collections</span>
-              </div>
-              <div className={styles["shelf-plank"]} aria-hidden="true" />
-            </section>
-          </div>
-
-          <div className={styles["bookcase-base"]} aria-hidden="true" />
+              <span>{hoveredContainerInfo.code}</span>
+              <strong>{hoveredContainerInfo.description}</strong>
+              <span>{containerCounts[hoveredContainerInfo.id]} items · Enter</span>
+            </div>
+          )}
         </div>
-      </div>
+
+        <nav className={styles["cargo-dock"]} aria-label="Choose a container">
+          {CARGO_CONTAINERS.map((container) => (
+            <button
+              key={container.id}
+              type="button"
+              className={styles["cargo-dock-button"]}
+              onPointerEnter={() => setHoveredContainer(container.id)}
+              onPointerLeave={() => setHoveredContainer(null)}
+              onFocus={() => setHoveredContainer(container.id)}
+              onBlur={() => setHoveredContainer(null)}
+              onClick={() => setActiveContainer(container.id)}
+            >
+              <span style={{ backgroundColor: container.color }} aria-hidden="true" />
+              {container.label}
+              <small>{containerCounts[container.id]}</small>
+            </button>
+          ))}
+        </nav>
+      </section>
+
+      {activeContainer && activeContainerInfo && (
+        <section
+          className={styles["cargo-portal"]}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${activeContainerInfo.description} container`}
+          style={{ "--cargo-accent": activeContainerInfo.color } as CSSProperties}
+        >
+          <div className={styles["cargo-interior"]}>
+            <header className={styles["cargo-interior-header"]}>
+              <button
+                type="button"
+                className={styles["cargo-exit"]}
+                onClick={() => setActiveContainer(null)}
+              >
+                <ArrowLeft size={16} /> Exit yard
+              </button>
+              <div className={styles["cargo-interior-title"]}>
+                <span>{activeContainerInfo.code}</span>
+                <h2>{activeContainerInfo.description}</h2>
+                <p>{containerCounts[activeContainer]} items inside</p>
+              </div>
+              {activeContainer !== "upcoming" && (
+                <button
+                  type="button"
+                  className={styles["cargo-add"]}
+                  onClick={() => {
+                    if (activeContainer === "books") setBookForm({ open: true, editing: null });
+                    if (activeContainer === "anime") setAnimeForm({ open: true, editing: null });
+                    if (activeContainer === "movies") setMovieForm({ open: true, editing: null });
+                    if (activeContainer === "places") setPlaceForm({ open: true, editing: null });
+                  }}
+                >
+                  <Plus size={16} /> Add item
+                </button>
+              )}
+            </header>
+
+            <div className={styles["cargo-bay-scroll"]}>
+              {activeContainer === "books" && (
+                <BooksShelf
+                  books={books}
+                  onAddBook={() => setBookForm({ open: true, editing: null })}
+                  onSelectBook={setSelectedBook}
+                />
+              )}
+              {activeContainer === "anime" && (
+                <AnimeShelf
+                  items={anime}
+                  onAddAnime={() => setAnimeForm({ open: true, editing: null })}
+                  onSelectAnime={setSelectedAnime}
+                />
+              )}
+              {activeContainer === "movies" && (
+                <MoviesShelf
+                  items={movies}
+                  onAddMovie={() => setMovieForm({ open: true, editing: null })}
+                  onSelectMovie={setSelectedMovie}
+                />
+              )}
+              {activeContainer === "places" && (
+                <PlacesShelf
+                  places={places}
+                  onAddPlace={() => setPlaceForm({ open: true, editing: null })}
+                  onSelectPlace={setSelectedPlace}
+                />
+              )}
+              {activeContainer === "upcoming" && (
+                <div className={styles["cargo-upcoming-list"]}>
+                  {upcomingItems.length === 0 ? (
+                    <p className={styles["cargo-empty"]}>
+                      Nothing queued yet. Add something to your anime, movie, or places collection and mark it as planned.
+                    </p>
+                  ) : (
+                    upcomingItems.map((entry) => (
+                      <button
+                        key={`${entry.kind}-${entry.item.id}`}
+                        type="button"
+                        className={styles["cargo-upcoming-item"]}
+                        onClick={() => {
+                          if (entry.kind === "anime") setSelectedAnime(entry.item);
+                          if (entry.kind === "movie") setSelectedMovie(entry.item);
+                          if (entry.kind === "place") setSelectedPlace(entry.item);
+                        }}
+                      >
+                        <span>{entry.kind === "anime" ? "ANIME" : entry.kind === "movie" ? "MOVIE" : "PLACE"}</span>
+                        <strong>{entry.title}</strong>
+                        <ChevronDown size={16} />
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+          <div className={`${styles["cargo-steel-door"]} ${styles["cargo-steel-door-left"]}`} aria-hidden="true" />
+          <div className={`${styles["cargo-steel-door"]} ${styles["cargo-steel-door-right"]}`} aria-hidden="true" />
+        </section>
+      )}
 
       {/* Opened Item Cards */}
       {selectedBook && (

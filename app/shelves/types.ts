@@ -62,8 +62,6 @@ export type ShelfPlace = {
   updated_at?: string;
 };
 
-export const SHELVES_IMAGE_BASE = "/images/shelves";
-
 export const BOOK_SPINE_PALETTE = [
   "#3e5f58", // deep sage
   "#8c4738", // terracotta brick
@@ -128,126 +126,6 @@ export const PLACE_STATUS_LABELS: Record<PlaceStatus, string> = {
   visited: "Visited",
   bucket_list: "Bucket List",
 };
-
-export const COMMON_TIMEZONES = [
-  { value: "Asia/Kolkata", label: "India (IST · UTC+5:30)" },
-  { value: "Asia/Tokyo", label: "Japan (JST · UTC+9)" },
-  { value: "Europe/Rome", label: "Italy (CET/CEST)" },
-  { value: "Europe/Paris", label: "France (CET/CEST)" },
-  { value: "Europe/London", label: "UK (GMT/BST)" },
-  { value: "Europe/Athens", label: "Greece (EET/EEST)" },
-  { value: "Europe/Zurich", label: "Switzerland (CET/CEST)" },
-  { value: "America/New_York", label: "New York (EST/EDT)" },
-  { value: "America/Los_Angeles", label: "Los Angeles (PST/PDT)" },
-  { value: "Asia/Seoul", label: "South Korea (KST · UTC+9)" },
-  { value: "Asia/Singapore", label: "Singapore (SGT · UTC+8)" },
-  { value: "Australia/Sydney", label: "Sydney (AEST/AEDT)" },
-];
-
-export const ANIME_SHOWCASE_POSTERS = [
-  {
-    id: "anime-frame-1",
-    title: "Jujutsu Kaisen",
-    src: `${SHELVES_IMAGE_BASE}/anime-frame-1.jpg`,
-    slot: "right" as const,
-  },
-  {
-    id: "anime-frame-2",
-    title: "Demon Slayer",
-    src: `${SHELVES_IMAGE_BASE}/anime-frame-2.jpg`,
-    slot: "right" as const,
-  },
-];
-
-export const MOVIE_SHOWCASE_POSTERS = [
-  {
-    id: "movie-frame-1",
-    title: "Spirited Away",
-    src: `${SHELVES_IMAGE_BASE}/movie-frame-1.jpg`,
-    slot: "right" as const,
-  },
-  {
-    id: "movie-frame-2",
-    title: "La La Land",
-    src: `${SHELVES_IMAGE_BASE}/movie-frame-2.jpg`,
-    slot: "right" as const,
-  },
-];
-
-export const DEFAULT_PLACES: ShelfPlace[] = [
-  {
-    id: "seed-kyoto",
-    name: "Kyoto",
-    country: "Japan",
-    status: "bucket_list",
-    timezone: "Asia/Tokyo",
-    visited_at: null,
-    notes: "Walk through the vermilion torii gates of Fushimi Inari Taisha at dawn.",
-  },
-  {
-    id: "seed-lake-como",
-    name: "Lake Como",
-    country: "Italy",
-    status: "bucket_list",
-    timezone: "Europe/Rome",
-    visited_at: null,
-    notes: "Lakeside cypress gardens and views from Vezio overlooking Bellagio.",
-  },
-  {
-    id: "seed-edinburgh",
-    name: "Edinburgh",
-    country: "Scotland",
-    status: "bucket_list",
-    timezone: "Europe/London",
-    visited_at: null,
-    notes: "Historic hilltop castle above Princes Street Gardens.",
-  },
-  {
-    id: "seed-paris",
-    name: "Paris",
-    country: "France",
-    status: "bucket_list",
-    timezone: "Europe/Paris",
-    visited_at: null,
-    notes: "Golden hour picnic on Champ de Mars facing the Eiffel Tower.",
-  },
-  {
-    id: "seed-shirakawa",
-    name: "Shirakawa-go",
-    country: "Japan",
-    status: "bucket_list",
-    timezone: "Asia/Tokyo",
-    visited_at: null,
-    notes: "Traditional thatched gassho-zukuri houses tucked in the mountains.",
-  },
-  {
-    id: "seed-amalfi",
-    name: "Amalfi Coast",
-    country: "Italy",
-    status: "bucket_list",
-    timezone: "Europe/Rome",
-    visited_at: null,
-    notes: "Pastel cliffside villages above the Tyrrhenian Sea.",
-  },
-  {
-    id: "seed-santorini",
-    name: "Santorini",
-    country: "Greece",
-    status: "bucket_list",
-    timezone: "Europe/Athens",
-    visited_at: null,
-    notes: "Iconic cobalt blue domes overlooking the Aegean caldera.",
-  },
-  {
-    id: "seed-ladakh",
-    name: "Pangong Tso",
-    country: "Ladakh, India",
-    status: "visited",
-    timezone: "Asia/Kolkata",
-    visited_at: "2025-07-14",
-    notes: "Shimmering high-altitude blue lake framed by Himalayan ridges.",
-  },
-];
 
 export function formatReadableDate(dateStr?: string | null) {
   if (!dateStr) return "Not set";

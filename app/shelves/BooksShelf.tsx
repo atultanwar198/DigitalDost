@@ -2,13 +2,10 @@
 
 import { Plus } from "lucide-react";
 import { type ShelfBook } from "./types";
-import { BrassReadingLamp } from "./ShelfProps";
 import styles from "./Shelves.module.css";
 
 export type BooksShelfProps = {
   books: ShelfBook[];
-  lampOn: boolean;
-  onToggleLamp: () => void;
   onAddBook: () => void;
   onSelectBook: (book: ShelfBook) => void;
 };
@@ -18,8 +15,6 @@ const SPINE_WIDTHS = [34, 38, 30, 40, 32, 36, 33, 37];
 
 export default function BooksShelf({
   books,
-  lampOn,
-  onToggleLamp,
   onAddBook,
   onSelectBook,
 }: BooksShelfProps) {
@@ -27,7 +22,7 @@ export default function BooksShelf({
 
   return (
     <section
-      className={`${styles["shelf-tier"]} ${lampOn ? styles["shelf-lit"] : ""}`}
+      className={styles["shelf-tier"]}
       aria-labelledby="books-shelf-heading"
     >
       <div className={styles["shelf-header-row"]}>
@@ -44,17 +39,7 @@ export default function BooksShelf({
       </div>
 
       <div className={styles["shelf-stage"]}>
-        {/* Interactive brass reading lamp */}
-        <BrassReadingLamp on={lampOn} onToggle={onToggleLamp} />
-
-        {/* Books standing left-to-right */}
         <div className={styles["books-row"]}>
-          {/* Decorative starter bookend stack (pure shelf ambiance) */}
-          <div className={styles["bookend-deco"]} aria-hidden="true">
-            <span style={{ height: 108, width: 18, background: "#7c5e42" }} />
-            <span style={{ height: 96, width: 16, background: "#4d675b" }} />
-          </div>
-
           {books.length === 0 ? (
             <button
               type="button"

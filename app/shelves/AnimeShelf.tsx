@@ -2,15 +2,10 @@
 
 import { Plus } from "lucide-react";
 import {
-  ANIME_SHOWCASE_POSTERS,
   ANIME_STATUS_COLORS,
   ANIME_STATUS_LABELS,
   type ShelfAnime,
 } from "./types";
-import {
-  AstaFigureProp,
-  BonsaiProp,
-} from "./ShelfProps";
 import styles from "./Shelves.module.css";
 
 export type AnimeShelfProps = {
@@ -24,8 +19,6 @@ export default function AnimeShelf({
   onAddAnime,
   onSelectAnime,
 }: AnimeShelfProps) {
-  const rightFrames = ANIME_SHOWCASE_POSTERS.filter((p) => p.slot === "right");
-
   const watchingCount = items.filter((i) => i.status === "watching").length;
 
   return (
@@ -47,12 +40,7 @@ export default function AnimeShelf({
       </div>
 
       <div className={`${styles["shelf-stage"]} ${styles["media-shelf-stage"]} ${styles["anime-media-shelf-stage"]}`}>
-        {/* Left zone: Asta action figure + Dynamic Manga Book Elements */}
         <div className={styles["media-left-zone"]}>
-          <div className={styles["props-cluster"]}>
-            <AstaFigureProp />
-          </div>
-
           <div className={styles["manga-row"]}>
             {items.length === 0 ? (
               <button
@@ -95,19 +83,6 @@ export default function AnimeShelf({
               ))
             )}
           </div>
-        </div>
-
-        {/* Right zone: Bonsai tree + 2 framed wooden easel artworks */}
-        <div className={styles["right-frames-zone"]}>
-          <BonsaiProp />
-          {rightFrames.map((frame) => (
-            <figure key={frame.id} className={styles["easel-frame"]} title={frame.title}>
-              <div className={styles["easel-inner"]}>
-                <img src={frame.src} alt={frame.title} loading="lazy" />
-              </div>
-              <div className={styles["easel-legs"]} aria-hidden="true" />
-            </figure>
-          ))}
         </div>
 
         <div className={styles["shelf-counter"]}>
