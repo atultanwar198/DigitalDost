@@ -1,30 +1,34 @@
 .topbar {
+  position: sticky;
+  z-index: 4;
+  top: 0;
   display: flex;
-  height: 86px;
+  height: 72px;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding: 0 4.6vw;
-  border-bottom: 1px solid var(--line);
-  background: rgba(255, 254, 250, 0.92);
+  padding: 0 clamp(20px, 3.2vw, 48px);
+  border-bottom: 1px solid #e8e5dc;
+  background: #fdfcf8eF;
+  backdrop-filter: blur(14px);
 }
 
 .search {
   display: flex;
-  width: min(430px, 55%);
-  height: 46px;
+  width: min(420px, 60%);
+  height: 42px;
   align-items: center;
   gap: 12px;
-  border: 1px solid #e1ded4;
-  border-radius: 12px;
-  background: #fff;
-  padding: 0 14px;
-  color: #8d8d89;
+  border: 1px solid #e2dfd5;
+  border-radius: 10px;
+  background: #fffefa;
+  padding: 0 13px;
+  color: #85847d;
 }
 
 .search:focus-within {
   border-color: #b5bf8a;
-  box-shadow: 0 4px 14px #77776f0d;
+  box-shadow: 0 0 0 3px #d9ff322e;
 }
 
 .search input {
@@ -41,53 +45,22 @@
   color: #96958f;
 }
 
-.search kbd {
-  flex: 0 0 auto;
-  border: 1px solid #dedbd4;
-  padding: 4px 7px;
-  color: #84837d;
-  font-family: var(--font-mono);
-  font-size: 11px;
-}
-
 .actions {
   display: flex;
   align-items: center;
-  gap: 20px;
-}
-
-.notification {
-  position: relative;
-  display: grid;
-  width: 48px;
-  height: 48px;
-  place-items: center;
-  border: 1px solid #e1ded4;
-  border-radius: 12px;
-  background: #fff;
-  color: var(--ink);
-}
-
-.notification i {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #ff6b92;
+  gap: 12px;
 }
 
 .addButton {
   display: flex;
-  min-height: 48px;
+  min-height: 43px;
   align-items: center;
   gap: 9px;
   border: 1px solid #c7e82e;
-  border-radius: 11px;
+  border-radius: 10px;
   background: var(--lime);
-  padding: 0 18px;
-  box-shadow: 0 5px 14px #b8cf431f;
+  padding: 0 16px;
+  box-shadow: 0 4px 12px #b8cf4329;
   color: var(--ink);
   font-family: var(--font-mono);
   font-size: 12px;
@@ -106,18 +79,13 @@
 
 @media (max-width: 760px) {
   .topbar {
-    height: 74px;
-    padding: 0 20px;
+    height: 64px;
+    padding: 0 18px;
   }
 
   .search {
-    height: 42px;
-    width: min(430px, 62%);
-  }
-
-  .search kbd,
-  .notification {
-    display: none;
+    height: 39px;
+    width: min(430px, 72%);
   }
 
   .actions {
@@ -125,19 +93,26 @@
   }
 
   .addButton {
-    min-height: 42px;
-    padding: 0 12px;
+    min-height: 39px;
+    gap: 5px;
+    padding: 0 10px;
     font-size: 10px;
   }
 }
 
 @media (max-width: 420px) {
   .topbar {
+    gap: 8px;
     padding: 0 14px;
   }
 
   .search {
     gap: 7px;
+  }
+
+  .search > svg {
+    width: 16px;
+    flex: 0 0 auto;
   }
 
   .search input {

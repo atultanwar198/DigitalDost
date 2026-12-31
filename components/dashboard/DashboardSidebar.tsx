@@ -50,6 +50,18 @@ export default function DashboardSidebar({
             <small>PERSONAL SPACE</small>
           </span>
         </Link>
+
+        <button
+          aria-label="Sign out of DigitalDost"
+          className=" flex items-center gap-2"
+          onClick={onSignOut}
+          type="button"
+        >
+          <span aria-hidden="true" className={styles.avatar}>
+            ME
+          </span>
+          <LogOut aria-hidden="true" className={styles.signOutIcon} size={17} />
+        </button>
       </div>
 
       <div aria-label={`${pendingCount} open tasks`} className={styles.status}>

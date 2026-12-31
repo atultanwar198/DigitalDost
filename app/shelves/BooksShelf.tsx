@@ -1,8 +1,13 @@
 "use client";
 
-import { Plus } from "lucide-react";
-import { type ShelfBook } from "./types";
+import { BookOpen, Plus } from "lucide-react";
+import {
+  MediaProfileCard,
+  MediaProfileGrid,
+} from "@/components/ui/ShelfCards";
+import { formatReadableDate, type ShelfBook } from "./types";
 import styles from "./Shelves.module.css";
+import workspaceStyles from "./ShelfWorkspace.module.css";
 
 export type BooksShelfProps = {
   books: ShelfBook[];
@@ -10,15 +15,12 @@ export type BooksShelfProps = {
   onSelectBook: (book: ShelfBook) => void;
 };
 
-const SPINE_HEIGHTS = [118, 128, 112, 134, 122, 116, 130, 120];
-const SPINE_WIDTHS = [34, 38, 30, 40, 32, 36, 33, 37];
-
 export default function BooksShelf({
   books,
   onAddBook,
   onSelectBook,
 }: BooksShelfProps) {
-  const totalPages = books.reduce((sum, b) => sum + (Number(b.pages) || 0), 0);
+  const totalPages = books.reduce((sum, book) => sum + (Number(book.pages) || 0), 0);
 
   return (
     <section
@@ -27,62 +29,68 @@ export default function BooksShelf({
     >
       <div className={styles["shelf-header-row"]}>
         <h2 id="books-shelf-heading" className={styles["shelf-plaque"]}>
-          <span aria-hidden="true">📖</span> BOOKS &amp; LITERATURE <span aria-hidden="true">📚</span>
+          Books &amp; literature
         </h2>
         <button
           type="button"
           className={styles["shelf-add-btn"]}
           onClick={onAddBook}
         >
-          <Plus size={14} /> Add Book
+          <Plus size={16} /> Add book
         </button>
       </div>
 
-      <div className={styles["shelf-stage"]}>
-        <div className={styles["books-row"]}>
-          {books.length === 0 ? (
-            <button
-              type="button"
-              className={styles["empty-spine-slot"]}
-              onClick={onAddBook}
-            >
-              <Plus size={16} />
-              <span>Add your first book</span>
-            </button>
-          ) : (
-            books.map((book, idx) => {
-              const height = SPINE_HEIGHTS[idx % SPINE_HEIGHTS.length];
-              const width = SPINE_WIDTHS[idx % SPINE_WIDTHS.length];
-              return (
-                <button
-                  key={book.id}
-                  type="button"
-                  className={styles["book-spine"]}
-                  style={{
-                    height: `${height}px`,
-                    width: `${width}px`,
-                    backgroundColor: book.spine_color || "#48665a",
-                  }}
-                  onClick={() => onSelectBook(book)}
-                  title={`${book.title} (${book.pages} pages)`}
-                  aria-label={`Open book ${book.title}, ${book.pages} pages`}
-                >
-                  <span className={styles["spine-gold-band"]} aria-hidden="true" />
-                  <span className={styles["spine-title"]}>{book.title}</span>
-                  <span className={styles["spine-gold-band"]} aria-hidden="true" />
-                </button>
-              );
-            })
-          )}
-        </div>
+      {books.length === 0 ? (
+        <button
+          type="button"
+          className={workspaceStyles["empty-state"]}
+          onClick={onAddBook}
+        >
+          <span className={workspaceStyles["empty-icon"]}>
+            <BookOpen size={22} />
+          </span>
+          <strong>Your reading shelf is ready</strong>
+          <span className={workspaceStyles["empty-description"]}>
+            Add a book to keep your reading notes and progress together.
+          </span>
+          <span className={workspaceStyles["empty-action"]}>
+            <Plus size={15} /> Add your first book
+          </span>
+        </button>
+      ) : (
+        <MediaProfileGrid>
+          {books.map((book) => (
+            <MediaProfileCard
+              key={book.id}
+              category="book"
+              visualLabel="BOOK"
+              badge="IN LIBRARY"
+              handle={`BOOK / LITERATURE · ${formatReadableDate(book.started_at)}`}
+              title={book.title}
+              bio={
+                book.info?.trim() ||
+                "A new chapter for your reading list. Add notes as you go."
+              }
+              icon={<BookOpen aria-hidden="true" size={28} />}
+              stats={[
+                { value: book.pages.toLocaleString(), label: "Pages" },
+                { value: formatReadableDate(book.started_at), label: "Started" },
+                { value: book.info?.trim() ? "SAVED" : "—", label: "Notes" },
+              ]}
+              actionLabel="OPEN BOOK NOTES"
+              onOpen={() => onSelectBook(book)}
+            />
+          ))}
+        </MediaProfileGrid>
+      )}
 
-        {/* Tiny wooden counter plaque */}
-        <div className={styles["shelf-counter"]}>
-          {books.length} {books.length === 1 ? "Book" : "Books"} · {totalPages.toLocaleString()} pages
-        </div>
-      </div>
-
-      <div className={styles["shelf-plank"]} aria-hidden="true" />
+      {books.length > 0 && (
+        <p className={workspaceStyles["shelf-summary"]}>
+          {books.length} {books.length === 1 ? "book" : "books"} in your library
+          <span aria-hidden="true">·</span>
+          {totalPages.toLocaleString()} pages catalogued
+        </p>
+      )}
     </section>
   );
 }

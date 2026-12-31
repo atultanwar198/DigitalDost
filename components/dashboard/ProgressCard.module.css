@@ -1,13 +1,13 @@
 .card {
-  border: 1px solid #e7e3d8;
-  border-radius: 18px;
+  border: 1px solid #e6e3db;
+  border-radius: 15px;
   background: #fffefa;
-  padding: 24px;
-  box-shadow: 0 8px 24px #38362a08;
+  padding: 21px;
+  box-shadow: 0 5px 18px #25251b08;
 }
 
 .eyebrow {
-  margin: 0 0 10px;
+  margin: 0 0 9px;
   color: #797870;
   font-family: var(--font-mono);
   font-size: 11px;
@@ -25,7 +25,7 @@
 .card h2 {
   margin: 0;
   color: var(--ink);
-  font-size: 23px;
+  font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.055em;
 }
@@ -46,12 +46,12 @@
 
 .stats {
   display: grid;
-  gap: 17px;
-  padding: 23px 0 20px;
+  gap: 15px;
+  padding: 20px 0 17px;
 }
 
 .track {
-  height: 12px;
+  height: 10px;
   overflow: hidden;
   border-radius: 999px;
   background: #eeeae0;
@@ -76,7 +76,7 @@
   grid-template-columns: 8px 1fr auto;
   align-items: center;
   gap: 7px;
-  border: 1px solid #ebe7dc;
+  border: 1px solid #ece9e1;
   border-radius: 10px;
   padding: 10px;
   color: #77766f;
@@ -120,7 +120,7 @@
 
 @media (max-width: 1380px) {
   .card {
-    padding: 20px;
+    padding: 19px;
   }
 }
 

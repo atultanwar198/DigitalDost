@@ -1,9 +1,9 @@
 .card {
   overflow: hidden;
-  border: 1px solid #ded2f5;
-  border-radius: 18px;
-  background: #f3edff;
-  box-shadow: 0 8px 24px #6f55a212;
+  border: 1px solid #dfe6b8;
+  border-radius: 15px;
+  background: #f6f8e9;
+  box-shadow: 0 5px 18px #25251b08;
   color: var(--ink);
 }
 
@@ -12,8 +12,8 @@
   min-height: 53px;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #21193355;
-  padding: 0 18px;
+  border-bottom: 1px solid #e3e7d2;
+  padding: 0 17px;
 }
 
 .cardHeader p {
@@ -29,31 +29,31 @@
   width: 26px;
   height: 26px;
   place-items: center;
-  border: 1px solid #d7caef;
-  border-radius: 9px;
-  background: #fff;
-  color: #7050b0;
+  border: 1px solid #dfe5c4;
+  border-radius: 8px;
+  background: #fffefa;
+  color: #667522;
 }
 
 .body {
   display: grid;
-  min-height: 110px;
+  min-height: 112px;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 16px;
-  padding: 17px 18px;
+  gap: 14px;
+  padding: 17px;
 }
 
 .time {
   display: grid;
   gap: 5px;
   padding-right: 16px;
-  border-right: 1px solid #21193355;
+  border-right: 1px solid #dce1c4;
 }
 
 .time strong {
   font-family: var(--font-mono);
-  font-size: 27px;
+  font-size: 25px;
   letter-spacing: -0.07em;
 }
 
@@ -93,13 +93,14 @@
   min-height: 42px;
   align-items: center;
   gap: 8px;
-  border-top: 1px solid #21193318;
-  padding: 0 18px;
+  border-top: 1px solid #e3e7d2;
+  padding: 0 17px;
   font-size: 11px;
 }
 
 .spark {
   font-size: 17px;
+  color: #7d8f28;
 }
 
 @media (max-width: 1080px) {

@@ -6,7 +6,7 @@ import {
   Calendar,
   Edit3,
   Film,
-  RotateCw,
+  MapPin,
   Trash2,
   X,
 } from "lucide-react";
@@ -48,14 +48,20 @@ export function BookCardModal({
 }) {
   return (
     <div className={styles["modal-backdrop"]} onClick={onClose} role="dialog" aria-modal="true" aria-label={book.title}>
-      <div className={styles["opened-book-shell"]} onClick={(e) => e.stopPropagation()}>
+      <div className={`${styles["opened-book-shell"]} ${styles["detail-modal"]}`} onClick={(e) => e.stopPropagation()}>
         <button type="button" className={styles["modal-close"]} onClick={onClose} aria-label="Close">
           <X size={18} />
         </button>
 
         <div className={styles["opened-book-spread"]} style={{ borderColor: book.spine_color }}>
           {/* Left cover/title page */}
-          <div className={styles["book-page-left"]} style={{ borderTopColor: book.spine_color }}>
+          <div
+            className={styles["book-page-left"]}
+            style={{
+              backgroundColor: book.spine_color,
+              borderTopColor: book.spine_color,
+            }}
+          >
             <div className={styles["bookmark-ribbon"]} style={{ backgroundColor: book.spine_color }} />
             <span className={styles["card-kicker"]}>
               <BookOpen size={14} /> Hardcover Edition
@@ -111,7 +117,7 @@ export function MangaCardModal({
 }) {
   return (
     <div className={styles["modal-backdrop"]} onClick={onClose} role="dialog" aria-modal="true" aria-label={item.title}>
-      <div className={styles["manga-card-modal"]} onClick={(e) => e.stopPropagation()}>
+      <div className={`${styles["manga-card-modal"]} ${styles["detail-modal"]}`} onClick={(e) => e.stopPropagation()}>
         <button type="button" className={styles["modal-close"]} onClick={onClose} aria-label="Close">
           <X size={18} />
         </button>
@@ -182,7 +188,7 @@ export function MovieCardModal({
 }) {
   return (
     <div className={styles["modal-backdrop"]} onClick={onClose} role="dialog" aria-modal="true" aria-label={item.title}>
-      <div className={styles["movie-card-modal"]} onClick={(e) => e.stopPropagation()}>
+      <div className={`${styles["movie-card-modal"]} ${styles["detail-modal"]}`} onClick={(e) => e.stopPropagation()}>
         <button type="button" className={styles["modal-close"]} onClick={onClose} aria-label="Close">
           <X size={18} />
         </button>
@@ -228,131 +234,65 @@ export function MovieCardModal({
 }
 
 /* -------------------------------------------------------------------------- */
-/* 3D Flip Polaroid Place Card (back side shows saved place details)            */
+/* Place details                                                               */
 /* -------------------------------------------------------------------------- */
 
-export function PlaceFlipCardModal({
+export function PlaceDetailsModal({
   place,
   onClose,
-  onEdit,
-  onDelete,
 }: {
   place: ShelfPlace;
   onClose: () => void;
-  onEdit: () => void;
-  onDelete: () => void;
 }) {
-  const [flipped, setFlipped] = useState(false);
   return (
     <div className={styles["modal-backdrop"]} onClick={onClose} role="dialog" aria-modal="true" aria-label={place.name}>
-      <div className={styles["place-modal-wrap"]} onClick={(e) => e.stopPropagation()}>
+      <div className={`${styles["place-modal-wrap"]} ${styles["detail-modal"]}`} onClick={(e) => e.stopPropagation()}>
         <button type="button" className={styles["modal-close"]} onClick={onClose} aria-label="Close">
           <X size={18} />
         </button>
 
         <div
-          className={`${styles["flip-scene"]}`}
-          onClick={() => setFlipped((f) => !f)}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              setFlipped((f) => !f);
-            }
-          }}
-          aria-label={flipped ? "Show front of place card" : "Flip card to see saved place details"}
+          className={styles["place-detail-hero"]}
+          style={
+            place.image_url
+              ? { backgroundImage: `url("${place.image_url}")` }
+              : undefined
+          }
         >
-          <div className={`${styles["flip-card"]} ${flipped ? styles["is-flipped"] : ""}`}>
-            {/* FRONT SIDE */}
-            <div className={styles["flip-front"]}>
-              <div className={styles["place-detail-cover"]}>
-                {place.image_url && (
-                  <span
-                    className={styles["place-detail-photo"]}
-                    role="img"
-                    aria-label={`Photo of ${place.name}`}
-                    style={{ backgroundImage: `url("${place.image_url}")` }}
-                  />
-                )}
-                <span className={styles["place-badge"]}>
-                  {PLACE_STATUS_LABELS[place.status]}
-                </span>
-                {!place.image_url && (
-                  <div className={styles["place-detail-monogram"]} aria-hidden="true">
-                    {place.country ? place.country.slice(0, 2).toUpperCase() : "PIN"}
-                  </div>
-                )}
-                <h3>{place.name}</h3>
-                {place.country && <p>{place.country}</p>}
-              </div>
-              <div className={styles["flip-front-caption"]}>
-                <span className={styles["flip-hint"]}>
-                  <RotateCw size={13} /> Flip for saved info
-                </span>
-              </div>
-            </div>
-
-            {/* BACK SIDE — Saved place details */}
-            <div className={styles["flip-back"]}>
-              <div className={styles["postcard-airmail"]} aria-hidden="true" />
-              <div className={styles["postcard-header"]}>
-                <div>
-                  <span className={styles["card-kicker"]}>PLACE DETAILS</span>
-                  <h3>{place.name}</h3>
-                </div>
-                <div className={styles["postcard-stamp"]}>
-                  <span>{place.country ? place.country.slice(0, 3).toUpperCase() : "AIR"}</span>
-                  <small>MAIL</small>
-                </div>
-              </div>
-
-              <div className={styles["place-saved-info"]}>
-                <div className={styles["place-info-row"]}>
-                  <span>Status</span>
-                  <strong>{PLACE_STATUS_LABELS[place.status]}</strong>
-                </div>
-                <div className={styles["place-info-row"]}>
-                  <span>Timezone</span>
-                  <strong>{place.timezone || "Not set"}</strong>
-                </div>
-                {place.visited_at && (
-                  <div className={styles["place-info-row"]}>
-                    <span>Visited</span>
-                    <strong>{formatReadableDate(place.visited_at)}</strong>
-                  </div>
-                )}
-                <div className={styles["place-info-notes"]}>
-                  <span>My notes</span>
-                  <p>{place.notes || "No notes saved for this place yet."}</p>
-                </div>
-              </div>
-
-              <span className={styles["flip-hint-back"]}>
-                <RotateCw size={13} /> Click card to flip back
-              </span>
-            </div>
+          <span className={styles["place-detail-kicker"]}>
+            <MapPin aria-hidden="true" size={14} /> TRAVEL JOURNAL
+          </span>
+          <span className={styles["place-detail-status"]}>
+            {PLACE_STATUS_LABELS[place.status]}
+          </span>
+          <div>
+            <h3>{place.name}</h3>
+            <p>{place.country || "Add a country or region"}</p>
           </div>
         </div>
 
-        <div className={styles["place-modal-actions"]}>
-          <button
-            type="button"
-            className={styles["action-btn"]}
-            onClick={() => setFlipped((f) => !f)}
-          >
-          <RotateCw size={14} /> {flipped ? "Show Place" : "Show Saved Details"}
-          </button>
-          <button type="button" className={styles["action-btn"]} onClick={onEdit}>
-            <Edit3 size={14} /> Edit
-          </button>
-          <button
-            type="button"
-            className={`${styles["action-btn"]} ${styles["danger-btn"]}`}
-            onClick={onDelete}
-          >
-            <Trash2 size={14} /> Remove
-          </button>
+        <div className={styles["place-detail-body"]}>
+          <p className={styles["place-detail-eyebrow"]}>PLACE DETAILS</p>
+          <div className={styles["place-detail-facts"]}>
+            <div>
+              <span>Status</span>
+              <strong>{PLACE_STATUS_LABELS[place.status]}</strong>
+            </div>
+            <div>
+              <span>Country / region</span>
+              <strong>{place.country || "Not set"}</strong>
+            </div>
+            {place.status === "visited" && (
+              <div>
+                <span>Visited</span>
+                <strong>{formatReadableDate(place.visited_at)}</strong>
+              </div>
+            )}
+          </div>
+          <div className={styles["place-detail-notes"]}>
+            <span>My notes</span>
+            <p>{place.notes?.trim() || "No notes saved for this place yet."}</p>
+          </div>
         </div>
       </div>
     </div>

@@ -1,12 +1,13 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Clapperboard, Plus } from "lucide-react";
 import {
-  ANIME_STATUS_COLORS,
-  ANIME_STATUS_LABELS,
-  type ShelfAnime,
-} from "./types";
+  MediaProfileCard,
+  MediaProfileGrid,
+} from "@/components/ui/ShelfCards";
+import { type ShelfAnime } from "./types";
 import styles from "./Shelves.module.css";
+import workspaceStyles from "./ShelfWorkspace.module.css";
 
 export type AnimeShelfProps = {
   items: ShelfAnime[];
@@ -19,7 +20,7 @@ export default function AnimeShelf({
   onAddAnime,
   onSelectAnime,
 }: AnimeShelfProps) {
-  const watchingCount = items.filter((i) => i.status === "watching").length;
+  const watchingCount = items.filter((item) => item.status === "watching").length;
 
   return (
     <section
@@ -28,69 +29,84 @@ export default function AnimeShelf({
     >
       <div className={styles["shelf-header-row"]}>
         <h2 id="anime-shelf-heading" className={styles["shelf-plaque"]}>
-          <span aria-hidden="true">⚡</span> ANIME &amp; MANGA <span aria-hidden="true">🎌</span>
+          Anime &amp; manga
         </h2>
         <button
           type="button"
           className={styles["shelf-add-btn"]}
           onClick={onAddAnime}
         >
-          <Plus size={14} /> Add Anime / Manga
+          <Plus size={16} /> Add title
         </button>
       </div>
 
-      <div className={`${styles["shelf-stage"]} ${styles["media-shelf-stage"]} ${styles["anime-media-shelf-stage"]}`}>
-        <div className={styles["media-left-zone"]}>
-          <div className={styles["manga-row"]}>
-            {items.length === 0 ? (
-              <button
-                type="button"
-                className={styles["empty-manga-slot"]}
-                onClick={onAddAnime}
-              >
-                <Plus size={15} />
-                <span>Add manga / anime</span>
-              </button>
-            ) : (
-              items.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={styles["manga-spine"]}
-                  style={{
-                    backgroundColor: item.spine_color || "#f3ede1",
-                    borderTopColor: item.accent_color || "#c94c38",
-                  }}
-                  onClick={() => onSelectAnime(item)}
-                  title={`${item.title} · ${ANIME_STATUS_LABELS[item.status]}`}
-                  aria-label={`Open ${item.kind} ${item.title}`}
-                >
-                  <span
-                    className={styles["manga-top-bar"]}
-                    style={{ backgroundColor: item.accent_color || "#c94c38" }}
-                    aria-hidden="true"
-                  />
-                  <span className={styles["manga-title"]}>{item.title}</span>
-                  <span
-                    className={styles["status-dot"]}
-                    style={{ backgroundColor: ANIME_STATUS_COLORS[item.status] }}
-                    aria-hidden="true"
-                  />
-                  <span className={styles["manga-vol-tag"]}>
-                    {item.kind === "manga" ? "MG" : "AN"}
-                  </span>
-                </button>
-              ))
-            )}
-          </div>
-        </div>
+      {items.length === 0 ? (
+        <button
+          type="button"
+          className={workspaceStyles["empty-state"]}
+          onClick={onAddAnime}
+        >
+          <span className={workspaceStyles["empty-icon"]}>
+            <Clapperboard size={22} />
+          </span>
+          <strong>Start your anime &amp; manga list</strong>
+          <span className={workspaceStyles["empty-description"]}>
+            Save a series, track where you left off, and keep your notes.
+          </span>
+          <span className={workspaceStyles["empty-action"]}>
+            <Plus size={15} /> Add your first title
+          </span>
+        </button>
+      ) : (
+        <MediaProfileGrid>
+          {items.map((item) => (
+            <MediaProfileCard
+              key={item.id}
+              category="anime"
+              visualLabel={item.kind === "manga" ? "MANGA" : "ANIME"}
+              badge={item.status.replaceAll("_", " ")}
+              handle={item.kind === "manga" ? "MANGA ARCHIVE" : "ANIMATION ARCHIVE"}
+              title={item.title}
+              bio={
+                item.notes?.trim() ||
+                "Your next favorite arc is waiting. Keep your progress here."
+              }
+              icon={<Clapperboard aria-hidden="true" size={28} />}
+              stats={[
+                {
+                  value: item.episodes == null ? "—" : String(item.episodes),
+                  label: item.kind === "manga" ? "Chapters" : "Episodes",
+                },
+                {
+                  value: item.season == null ? "—" : String(item.season),
+                  label: item.kind === "manga" ? "Volume" : "Season",
+                },
+                {
+                  value:
+                    item.status === "plan_to_watch"
+                      ? "PLANNED"
+                      : item.status.replaceAll("_", " "),
+                  label: "Status",
+                },
+              ]}
+              actionLabel="OPEN SERIES PROFILE"
+              onOpen={() => onSelectAnime(item)}
+            />
+          ))}
+        </MediaProfileGrid>
+      )}
 
-        <div className={styles["shelf-counter"]}>
-          {items.length} Saved{watchingCount > 0 ? ` · ${watchingCount} Watching` : ""}
-        </div>
-      </div>
-
-      <div className={styles["shelf-plank"]} aria-hidden="true" />
+      {items.length > 0 && (
+        <p className={workspaceStyles["shelf-summary"]}>
+          {items.length} {items.length === 1 ? "title" : "titles"} saved
+          {watchingCount > 0 && (
+            <>
+              <span aria-hidden="true">·</span>
+              {watchingCount} in progress
+            </>
+          )}
+        </p>
+      )}
     </section>
   );
 }

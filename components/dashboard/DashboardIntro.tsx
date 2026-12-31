@@ -6,6 +6,18 @@ import styles from "./DashboardIntro.module.css";
 export default function DashboardIntro() {
   const [quote, setQuote] = useState<{ quote: string } | null>(null);
   const [loading, setLoading] = useState(true);
+  const [today, setToday] = useState("");
+
+  useEffect(() => {
+    setToday(
+      new Intl.DateTimeFormat(undefined, {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      }).format(new Date()),
+    );
+  }, []);
 
   useEffect(() => {
     const loadQuote = async () => {
@@ -29,13 +41,13 @@ export default function DashboardIntro() {
       <div>
         <p className={styles.date}>
           <CalendarDays aria-hidden="true" size={13} />
-          YOUR PERSONAL SPACE
+          {today || "TODAY"}
         </p>
         <h1>
-          MY DAY, <span>MY FOCUS.</span>
+          WELCOME BACK, <span>DOST!</span>
         </h1>
         <p className={styles.subtitle}>
-          Your digital dost is ready. Let’s make today count.
+          Got things to do?
         </p>
       </div>
 

@@ -770,9 +770,9 @@
 .cycleChart svg {
   display: block;
   width: 100%;
-  filter: drop-shadow(0 12px 22px rgba(4, 6, 25, 0.18));
+  height: auto;
+  border-radius: 12px;
 }
-
 .cycleStats {
   display: grid;
   gap: 8px;

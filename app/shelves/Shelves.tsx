@@ -15,7 +15,7 @@ import {
   MangaCardModal,
   MovieCardModal,
   MovieFormModal,
-  PlaceFlipCardModal,
+  PlaceDetailsModal,
   PlaceFormModal,
 } from "./ShelfModals";
 import {
@@ -411,16 +411,6 @@ export default function ShelvesPage() {
     setPlaceForm({ open: false, editing: null });
   }
 
-  async function deletePlace(place: ShelfPlace) {
-    if (storageMode === "supabase") {
-      await fetch(`${API_BASE}/places/${place.id}`, { method: "DELETE" }).catch(() => null);
-    }
-    const next = places.filter((p) => p.id !== place.id);
-    setPlaces(next);
-    writeLocal(STORAGE_KEYS.places, next);
-    setSelectedPlace(null);
-  }
-
   useEffect(() => {
     if (!activeContainer) return;
 
@@ -584,7 +574,10 @@ export default function ShelvesPage() {
               )}
             </header>
 
-            <div className={styles["cargo-bay-scroll"]}>
+            <div
+              className={styles["cargo-bay-scroll"]}
+              data-lenis-prevent
+            >
               {activeContainer === "books" && (
                 <BooksShelf
                   books={books}
@@ -610,7 +603,6 @@ export default function ShelvesPage() {
                 <PlacesShelf
                   places={places}
                   onAddPlace={() => setPlaceForm({ open: true, editing: null })}
-                  onSelectPlace={setSelectedPlace}
                 />
               )}
               {activeContainer === "upcoming" && (
@@ -684,14 +676,9 @@ export default function ShelvesPage() {
       )}
 
       {selectedPlace && (
-        <PlaceFlipCardModal
+        <PlaceDetailsModal
           place={selectedPlace}
           onClose={() => setSelectedPlace(null)}
-          onEdit={() => {
-            setPlaceForm({ open: true, editing: selectedPlace });
-            setSelectedPlace(null);
-          }}
-          onDelete={() => void deletePlace(selectedPlace)}
         />
       )}
 
